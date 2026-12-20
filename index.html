@@ -59,36 +59,99 @@
     .btn:hover .bi svg{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.btn .ch{transition:none}}
 
-  /* ===== hero: an interactive clay cat you can spray-paint ===== */
-  .hero{position:relative;height:100vh;min-height:720px;padding:0;overflow:hidden;background:radial-gradient(70% 60% at 50% 46%,#ececee,#e3e3e5 70%);touch-action:pan-y;cursor:crosshair}
-  .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-  #paint{z-index:1}#cat{z-index:2}
-  .h-ui{position:absolute;inset:0;z-index:3;pointer-events:none;display:grid;grid-template-rows:auto 1fr auto;padding:84px var(--pad) 28px}
-  .h-ui>*{pointer-events:auto}
-  .h-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;pointer-events:none}
-  .h-eyebrow{display:inline-flex;align-items:center;gap:10px;color:#6b6b70}
+  /* ===== hero: a living desk around the headline ===== */
+  .hero{position:relative;height:100vh;min-height:780px;padding:0;overflow:hidden;background:
+    linear-gradient(var(--bg),var(--bg)) padding-box,
+    repeating-linear-gradient(0deg,transparent 0 63px,rgba(0,0,0,.045) 63px 64px),
+    repeating-linear-gradient(90deg,transparent 0 63px,rgba(0,0,0,.045) 63px 64px);
+    background:repeating-linear-gradient(0deg,transparent 0 63px,rgba(0,0,0,.045) 63px 64px),repeating-linear-gradient(90deg,transparent 0 63px,rgba(0,0,0,.045) 63px 64px),var(--bg)}
+  .hero::after{content:"";position:absolute;inset:auto 0 0;height:160px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+  .h-center{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);text-align:center;z-index:5;width:min(760px,90vw)}
+  .h-eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--mute);margin-bottom:22px}
   .h-eyebrow i{width:8px;height:8px;border-radius:2px;background:var(--pink)}
-  .h-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;pointer-events:none}
-  .h-bottom>*{pointer-events:auto}
-  .h-title{font-size:var(--h1);line-height:1.02;letter-spacing:-.01em;pointer-events:none}
+  .h-title{font-size:var(--h1);line-height:1.02;letter-spacing:-.01em}
   .h-title .ln{display:block;overflow:hidden;padding-bottom:.06em}
   .h-title .ln2{color:var(--pink)}
-  .h-title .c{display:inline-block;white-space:pre;transform:translateY(105%);opacity:0;filter:blur(6px);animation:hrise .9s cubic-bezier(.23,1,.32,1) forwards;animation-delay:calc(.35s + var(--i)*28ms)}
+  .h-title .c{display:inline-block;white-space:pre;transform:translateY(105%);opacity:0;filter:blur(6px);animation:hrise .9s cubic-bezier(.23,1,.32,1) forwards;animation-delay:calc(.25s + var(--i)*28ms)}
   @keyframes hrise{to{transform:none;opacity:1;filter:none}}
-  .h-ctas{display:flex;gap:12px;margin-top:24px;opacity:0;animation:hfade .8s 1.4s forwards}
+  .h-sub{margin:22px auto 30px;color:var(--mute);max-width:44ch;opacity:0;animation:hfade .8s 1.3s forwards}
+  .h-ctas{display:flex;gap:12px;justify-content:center;opacity:0;animation:hfade .8s 1.45s forwards}
   @keyframes hfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .h-tools{display:flex;flex-direction:column;align-items:flex-end;gap:12px;opacity:0;animation:hfade .8s 1.7s forwards}
-  .h-hint{color:#6b6b70}
-  .pal{display:flex;align-items:center;gap:8px;padding:6px;border-radius:24px;background:rgba(255,255,255,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06)}
-  .pal button{width:32px;height:32px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);transition:transform .25s cubic-bezier(.23,1,.32,1)}
-  .pal button.on{transform:scale(1.18);box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--c)}
-  .pal button:focus-visible{outline:2px solid #111;outline-offset:2px}
-  .pal .clr{width:auto;height:32px;padding:0 14px;border-radius:16px;background:#111;color:#fff;box-shadow:none}
-  .h-load{position:absolute;inset:0;display:grid;place-items:center;color:#8c8c92;z-index:1;transition:opacity .6s}
-  .hero.ready .h-load{opacity:0}
-  @media (max-width:760px){.h-title{font-size:44px}.h-bottom{flex-direction:column;align-items:flex-start}.h-tools{align-items:flex-start}}
-  @media (prefers-reduced-motion:reduce){.h-title .c,.h-ctas,.h-tools{animation:none;opacity:1;transform:none;filter:none}}
+  .h-me{position:absolute;right:-10px;top:58%;pointer-events:none;opacity:0;animation:hme 1.4s 1.2s cubic-bezier(.23,1,.32,1) forwards}
+  @keyframes hme{0%{opacity:0;transform:translate(160px,120px)}60%{opacity:1}100%{opacity:1;transform:none}}
 
+  /* desk items */
+  .hw{position:absolute;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none;transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--r,0deg));opacity:0;animation:hpop .9s cubic-bezier(.23,1,.32,1) forwards;animation-delay:var(--d,0s);transition:transform .7s cubic-bezier(.23,1,.32,1)}
+  .hw.drag{transition:none;z-index:6;cursor:grabbing}
+  @keyframes hpop{from{opacity:0;scale:.86}to{opacity:1;scale:1}}
+  .hw>.fl{animation:hfloat var(--fd,7s) ease-in-out infinite alternate}
+  @keyframes hfloat{to{translate:0 -8px}}
+  .win{background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08),0 24px 48px rgba(0,0,0,.06);overflow:hidden}
+  .wbar{display:flex;align-items:center;gap:6px;padding:10px 12px;color:var(--mute)}
+  .wbar i{width:9px;height:9px;border-radius:50%;background:#e5e5e5}.wbar i:first-child{background:var(--pink)}
+  .wbar span{margin-left:6px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wbar b{font-weight:500}
+  .win img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .pol{background:#fff;padding:10px 10px 0;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+  .pol img{width:100%;aspect-ratio:1;object-fit:cover;display:block;pointer-events:none}
+  .pol p{padding:12px 4px 14px;text-align:center}
+  .fold{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .fold .f{width:64px;height:48px;border-radius:6px 8px 8px 8px;background:var(--pink);position:relative;box-shadow:0 6px 14px rgba(255,79,168,.3)}
+  .fold .f::before{content:"";position:absolute;left:0;top:-7px;width:26px;height:10px;border-radius:5px 5px 0 0;background:var(--pink)}
+  .fold .f::after{content:"";position:absolute;inset:8px 0 0;border-radius:8px;background:linear-gradient(#ff7cbf,var(--pink))}
+  .fold span{display:flex;align-items:center;gap:6px}.fold span::before{content:"";width:6px;height:6px;border-radius:50%;background:#111}
+  .tile{width:64px;height:64px;border-radius:10px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+  .tile img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .prof{display:flex;flex-direction:column;gap:14px;padding:16px;width:300px}
+  .prof .top{display:flex;align-items:center;gap:12px}
+  .prof .av{width:44px;height:44px;border-radius:12px;background:var(--pink);flex:none;display:grid;place-items:center;color:#fff}
+  .prof .who{flex:1;line-height:1.3}.prof .who small{display:block;color:var(--mute);font-size:16px}
+  .sld{display:flex;align-items:center;gap:10px;color:var(--mute)}
+  .sld .t{flex:1;height:4px;border-radius:2px;background:#eee;position:relative}
+  .sld .t::before{content:"";position:absolute;inset:0 30% 0 0;border-radius:2px;background:var(--pink)}
+  .sld .t::after{content:"";position:absolute;right:30%;top:50%;width:16px;height:16px;margin:-8px -8px 0 0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .chip{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:8px 14px 8px 8px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+  .tog{width:36px;height:20px;border-radius:10px;background:var(--pink);position:relative}
+  .tog::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .note{width:220px;padding:20px;background:#fff6c9;box-shadow:0 10px 26px rgba(0,0,0,.1);border-radius:4px}
+  .note .q{font-size:var(--h4);line-height:1.15;outline:none}
+  .note small{display:block;margin-top:14px;color:#a69b6a;font-size:16px}
+  .bub{padding:10px 14px;border-radius:18px 18px 18px 6px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.08);width:max-content}
+  .bub.p{background:var(--pink);color:#fff;border-radius:18px 18px 6px 18px}
+  .player{display:flex;align-items:center;gap:12px;padding:12px;width:290px}
+  .player .art{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:none}.player .art img{width:100%;height:100%;object-fit:cover}
+  .player .meta{flex:1;line-height:1.3}.player .meta small{display:block;color:var(--mute);font-size:16px}
+  .player .pp{width:38px;height:38px;border-radius:50%;background:#111;display:grid;place-items:center;flex:none}
+  .player .pp::before{content:"";margin-left:3px;border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}
+  .vinyl{width:120px;height:120px;border-radius:50%;background:repeating-radial-gradient(circle,#161616 0 2px,#222 2px 4px);display:grid;place-items:center;animation:spin 6s linear infinite}
+  .vinyl::after{content:"";width:40px;height:40px;border-radius:50%;background:var(--pink);box-shadow:inset 0 0 0 16px var(--pink),inset 0 0 0 20px #fff}
+  @keyframes spin{to{rotate:360deg}}
+  .board{line-height:1.7}.board b{display:block;color:var(--mute);font-weight:500;margin-bottom:6px}
+  .board li{list-style:none;display:flex;align-items:center;gap:10px}.board li::before{content:"";width:6px;height:6px;border-radius:50%;background:#111}
+  .rec{display:inline-flex;align-items:center;gap:6px;color:var(--pink)}.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pink);animation:blinkr 1.2s steps(1) infinite}
+  @keyframes blinkr{50%{opacity:.2}}
+  .refs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 10px 10px}
+  .refs img{aspect-ratio:1;border-radius:6px}
+  /* other people's cursors */
+  .oc{position:absolute;z-index:7;pointer-events:none;display:flex;align-items:flex-start;gap:2px;opacity:0;animation:hfade .6s forwards,var(--path) 14s ease-in-out infinite alternate;animation-delay:var(--d),calc(var(--d) + .6s)}
+  .oc svg{width:22px;height:22px;flex:none}
+  .oc span{margin-top:16px;padding:6px 10px;border-radius:10px;color:#fff;line-height:1}
+  @keyframes p1{0%{translate:0 0}30%{translate:120px 60px}60%{translate:40px 180px}100%{translate:200px 120px}}
+  @keyframes p2{0%{translate:0 0}35%{translate:-140px 40px}70%{translate:-60px -90px}100%{translate:-180px 30px}}
+  @media (prefers-reduced-motion:reduce){.hw,.h-title .c,.h-sub,.h-ctas,.h-me,.oc{animation:none!important;opacity:1;transform:none;filter:none}.hw>.fl,.vinyl{animation:none}}
+  @media (max-width:900px){.hw.opt,.oc{display:none}.h-center{top:50%}}
+
+  /* spray layer + tools */
+  #paint{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;display:block}
+  .hero.spraying{cursor:none}
+  .h-spray{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:14px;opacity:0;animation:hfade .8s 1.7s forwards}
+  .h-hint{color:var(--mute);white-space:nowrap}
+  .pal{display:flex;align-items:center;gap:8px;padding:6px;border-radius:24px;background:rgba(255,255,255,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08)}
+  .pal button{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);transition:transform .2s cubic-bezier(.23,1,.32,1),box-shadow .2s ease}
+  .pal button.on{transform:scale(1.15);box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--c)}
+  .pal button:focus-visible{outline:2px solid #111;outline-offset:2px}
+  .pal .clr{width:auto;height:28px;padding:0 12px;border-radius:14px;background:#111;color:#fff;box-shadow:none}
+  @media (max-width:900px){.h-hint{display:none}}
   /* works */
   .works{padding-top:160px;padding-bottom:40px}
   .works-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
@@ -102,6 +165,12 @@
   .controls button.on{background:#141414;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 6px -2px rgba(0,0,0,.35)}
   .controls button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
   .cnt{margin-left:.16em}
+  .ms{width:18px;height:18px;fill:currentColor;display:block}
+  .controls .seg{gap:2px;padding:3px;border-radius:22px;background:#f0f0ef;box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+  .controls .seg button{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:17px;background:transparent;color:#9b9b9b;box-shadow:none}
+  @media (hover:hover) and (pointer:fine){.controls .seg button:hover{background:transparent;color:#5c5c5c}}
+  .controls .seg button.on{background:#fff;color:#5a5a5a;box-shadow:0 1px 2px rgba(0,0,0,.08),0 2px 6px -2px rgba(0,0,0,.12)}
+  .controls{align-items:center}
   /* Buck-style work grid: pairs of small (4/12) + large (8/12), alternating sides each row */
   .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:120px var(--pad);align-items:start}
   .card.sm{grid-column:span 4}.card.lg{grid-column:span 8}
@@ -324,36 +393,64 @@
 
 <main id="top">
 
-  <!-- HERO: a 3D clay cat that follows the cursor. Hold the mouse to spray paint on the wall and on the cat. -->
+  <!-- HERO: a desk of floating windows around the headline. Items can be dragged; “tidy up” puts them back. Hold the mouse on empty space to spray paint. -->
   <section class="hero" id="hero" data-cursor="Hold to spray">
+    <div class="h-center">
+      <div class="h-eyebrow"><i></i>Senior brand designer, Tel Aviv</div>
+      <h1 class="h-title" aria-label="Your favorite brand designer.">
+        <span class="ln ln1" data-t="Your favorite"></span>
+        <span class="ln ln2" data-t="brand designer."></span>
+      </h1>
+      <p class="h-sub">Brand, digital and 3D — made to be outrageous.</p>
+      <div class="h-ctas">
+        <a class="btn" href="mailto:ginnntonnyyy@gmail.com" data-label="Start a project"></a>
+        <a class="btn light" href="#work" data-label="See work"></a>
+      </div>
+      <div class="h-me" aria-hidden="true"><div class="oc" style="position:static;opacity:1;animation:none"><svg viewBox="0 0 32 32"><path d="M5 3.8 27 12.8c1.1.5 1 2.1-.1 2.4l-8.7 2.7-3 8.9c-.4 1.1-1.9 1.2-2.4.1L3.6 5.6C3.1 4.5 4 3.4 5 3.8Z" fill="#ff4fa8" stroke="#fff" stroke-width="2"/></svg><span style="background:#ff4fa8">Toni</span></div></div>
+    </div>
+
+    <div class="hw opt" style="left:3%;top:13%;--d:.5s"><div class="fl" style="display:grid;grid-template-columns:repeat(2,auto);gap:22px 26px;--fd:8s">
+      <div class="fold"><div class="f"></div><span>archive</span></div>
+      <div class="tile" data-img="lab:1"></div>
+      <div class="fold"><div class="f"></div><span>drafts</span></div>
+      <div class="fold"><div class="f"></div><span>clients</span></div>
+    </div></div>
+
+    <div class="hw opt" style="left:19%;top:8%;--r:-5deg;--d:.65s"><div class="fl pol" style="width:180px;--fd:9s"><img data-img="lab:2" alt=""><p>lab days</p></div></div>
+
+    <div class="hw opt" style="left:2%;top:47%;--d:.8s"><div class="fl win" style="width:250px;--fd:7.5s"><div class="wbar"><i></i><i></i><i></i><span>bloom_03.png</span><b>1/4</b></div><div style="aspect-ratio:4/3" data-img="p:Bloom:1"></div></div></div>
+
+    <div class="hw opt" style="left:3%;bottom:6%;--d:1s"><div class="fl" style="display:flex;align-items:center;gap:0;--fd:10s"><div class="vinyl"></div><div class="win player" style="margin-left:-40px"><div class="art" data-img="p:Moving Day:0"></div><div class="meta">Studio mix, vol. 3<small>Toni FM</small></div><div class="pp"></div></div></div></div>
+
+    <div class="hw opt" style="left:33%;bottom:5%;--d:1.1s"><div class="fl win" style="width:300px;--fd:8.5s"><div class="wbar"><i></i><i></i><i></i><span>showreel_2026.mp4</span><span class="rec" style="flex:none">REC</span></div><div style="aspect-ratio:16/10" data-img="p:The Spectacle:0"></div></div></div>
+
+    <div class="hw opt" style="left:21%;top:56%;--d:1.6s"><div class="fl" style="display:flex;flex-direction:column;gap:8px;--fd:6s"><div class="bub p">Hey! Got a minute?</div><div class="bub" style="margin-left:40px">Always. What’s up?</div></div></div>
+
+    <div class="hw opt" style="right:3%;top:9%;--d:.7s"><div class="fl win" style="width:330px;--fd:9.5s"><div class="wbar"><i></i><i></i><i></i><span>brand_refs.fig</span><b>1/3</b></div>
+      <div class="refs"><img data-img="p:Port Blog Covers:0" alt=""><img data-img="p:Bump:0" alt=""><img data-img="p:Aether:1" alt=""><img data-img="p:Into the Future — Diesel:0" alt=""><img data-img="p:NFT Portfolio:1" alt=""><img data-img="p:Wix T-Shirt Design:0" alt=""></div></div></div>
+
+    <div class="hw opt" style="right:5%;top:47%;--d:1.2s"><div class="fl" style="display:flex;gap:10px;--fd:7s"><div class="chip"><span class="tog"></span>grid</div><button class="chip" id="tidy" style="padding-left:14px">tidy up</button></div></div>
+
+    <div class="hw opt" style="right:3%;top:57%;--d:1.35s"><div class="fl win prof" style="--fd:8s">
+      <div class="top"><div class="av">✦</div><div class="who">@toni.orel<small>Senior brand designer</small></div><a class="btn sm" href="https://www.instagram.com/theonlyantonia/" target="_blank" rel="noopener" data-label="Follow"></a></div>
+      <div class="sld">craft<span class="t"></span>great</div>
+    </div></div>
+
+    <div class="hw opt" style="right:21%;bottom:21%;--r:3deg;--d:1.5s"><div class="fl note" style="--fd:9s"><div class="q" contenteditable="true" spellcheck="false">Be outrageous.</div><small>click to edit</small></div></div>
+
+    <div class="hw opt" style="right:5%;bottom:5%;--d:1.7s"><div class="fl board" style="--fd:8s"><b>On the board</b><ul><li>Branding</li><li>Websites</li><li>3D &amp; motion</li><li>Social</li><li>Art direction</li></ul></div></div>
+
+    <div class="oc" style="left:22%;top:30%;--d:2s;--path:p1"><svg viewBox="0 0 32 32"><path d="M5 3.8 27 12.8c1.1.5 1 2.1-.1 2.4l-8.7 2.7-3 8.9c-.4 1.1-1.9 1.2-2.4.1L3.6 5.6C3.1 4.5 4 3.4 5 3.8Z" fill="#3b6cff" stroke="#fff" stroke-width="2"/></svg><span style="background:#3b6cff">Leo</span></div>
+    <div class="oc" style="right:12%;top:38%;--d:2.4s;--path:p2"><svg viewBox="0 0 32 32"><path d="M5 3.8 27 12.8c1.1.5 1 2.1-.1 2.4l-8.7 2.7-3 8.9c-.4 1.1-1.9 1.2-2.4.1L3.6 5.6C3.1 4.5 4 3.4 5 3.8Z" fill="#16a86a" stroke="#fff" stroke-width="2"/></svg><span style="background:#16a86a">Mia</span></div>
     <canvas id="paint" aria-hidden="true"></canvas>
-    <canvas id="cat" aria-label="A white clay cat head that follows your cursor. Hold the mouse button to spray paint."></canvas>
-    <div class="h-load" aria-hidden="true">Sculpting…</div>
-    <div class="h-ui">
-      <div class="h-top"><div class="h-eyebrow"><i></i>Senior brand designer, Tel Aviv</div></div>
-      <div></div>
-      <div class="h-bottom">
-        <div>
-          <h1 class="h-title" aria-label="Your favorite brand designer.">
-            <span class="ln ln1" data-t="Your favorite"></span>
-            <span class="ln ln2" data-t="brand designer."></span>
-          </h1>
-          <div class="h-ctas">
-            <a class="btn" href="mailto:ginnntonnyyy@gmail.com" data-label="Start a project"></a>
-            <a class="btn light" href="#work" data-label="See work"></a>
-          </div>
-        </div>
-        <div class="h-tools">
-          <span class="h-hint">Hold the mouse to spray. The cat doesn’t mind.</span>
-          <div class="pal" role="group" aria-label="Spray colour">
-            <button class="on" style="--c:#ff4fa8" data-c="#ff4fa8" aria-label="Pink"></button>
-            <button style="--c:#141414" data-c="#141414" aria-label="Black"></button>
-            <button style="--c:#3b6cff" data-c="#3b6cff" aria-label="Blue"></button>
-            <button style="--c:#ffd21f" data-c="#ffd21f" aria-label="Yellow"></button>
-            <button style="--c:#16a86a" data-c="#16a86a" aria-label="Green"></button>
-            <button class="clr" id="clean">Clean up</button>
-          </div>
-        </div>
+    <div class="h-spray">
+      <div class="pal" role="group" aria-label="Spray colour">
+        <button class="on" style="--c:#ff4fa8" data-c="#ff4fa8" aria-label="Pink"></button>
+        <button style="--c:#141414" data-c="#141414" aria-label="Black"></button>
+        <button style="--c:#3b6cff" data-c="#3b6cff" aria-label="Blue"></button>
+        <button style="--c:#ffd21f" data-c="#ffd21f" aria-label="Yellow"></button>
+        <button style="--c:#16a86a" data-c="#16a86a" aria-label="Green"></button>
+        <button class="clr" id="clean">Clean up</button>
       </div>
     </div>
   </section>
@@ -371,9 +468,9 @@
           <button data-filter="art">Illustration</button>
           <button data-filter="event">Events</button>
         </div>
-        <div class="grp">
-          <button class="on" data-view="grid">Grid</button>
-          <button data-view="index">Index</button>
+        <div class="grp seg" role="group" aria-label="View">
+          <button class="on" data-view="grid" aria-label="Grid view" title="Grid view"><svg class="ms" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v8h8V3H3zm10 0v8h8V3h-8zM3 13v8h8v-8H3zm10 0v8h8v-8h-8z"/></svg></button>
+          <button data-view="index" aria-label="List view" title="List view"><svg class="ms" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h4v-4H3v4zm0 5h4v-4H3v4zM3 9h4V5H3v4zm5 5h13v-4H8v4zm0 5h13v-4H8v4zM8 5v4h13V5H8z"/></svg></button>
         </div>
       </div>
     </div>
@@ -1156,9 +1253,31 @@ function setLabel(b,t){b.innerHTML=`<span class="bl" aria-hidden="true">${[...t]
 document.querySelectorAll('.btn[data-label]').forEach(b=>setLabel(b,b.dataset.label));
 window.setLabel=setLabel;
 
-/* ===== hero headline ===== */
+/* ===== hero ===== */
 {
-let k=0;document.querySelectorAll('#hero .h-title .ln').forEach(l=>{l.innerHTML=[...l.dataset.t].map(c=>`<span class="c" style="--i:${k++}">${c}</span>`).join('');});
+const hero=document.getElementById('hero');
+/* headline: letter by letter */
+let k=0;hero.querySelectorAll('.h-title .ln').forEach(l=>{l.innerHTML=[...l.dataset.t].map(c=>`<span class="c" style="--i:${k++}">${c}</span>`).join('');});
+/* fill desk images from the real projects */
+const byTitle=t=>PROJECTS.find(p=>p.title===t);
+hero.querySelectorAll('[data-img]').forEach(el=>{
+  const [kind,a,b]=el.dataset.img.split(':');let src='';
+  if(kind==='lab')src=LAB[+a%LAB.length];else{const p=byTitle(a);if(p)src=p.imgs[Math.min(+b,p.imgs.length-1)];}
+  if(!src)return;
+  if(el.tagName==='IMG')el.src=src;else el.innerHTML=`<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none">`;
+});
+/* drag any desk item; “tidy up” sends everything home */
+let cur=null,sx=0,sy=0,ox=0,oy=0;
+hero.addEventListener('pointerdown',e=>{
+  if(e.target.closest('a,button,[contenteditable]'))return;
+  const w=e.target.closest('.hw');if(!w)return;
+  cur=w;w.classList.add('drag');sx=e.clientX;sy=e.clientY;ox=parseFloat(w.style.getPropertyValue('--dx'))||0;oy=parseFloat(w.style.getPropertyValue('--dy'))||0;
+  w.setPointerCapture(e.pointerId);
+});
+hero.addEventListener('pointermove',e=>{if(!cur)return;cur.style.setProperty('--dx',ox+e.clientX-sx+'px');cur.style.setProperty('--dy',oy+e.clientY-sy+'px');});
+const end=()=>{if(cur){cur.classList.remove('drag');cur=null;}};
+hero.addEventListener('pointerup',end);hero.addEventListener('pointercancel',end);
+document.getElementById('tidy').addEventListener('click',()=>hero.querySelectorAll('.hw').forEach(w=>{w.style.setProperty('--dx','0px');w.style.setProperty('--dy','0px');}));
 }
 
 /* project page */
@@ -1288,7 +1407,7 @@ if(fine){
     mc.classList.toggle('link',!!e.target.closest('a,button'));
     if(mode==='chat'||mode==='sent'||scrolling)return;
     const proj=e.target.closest('.card,.irow,.cs-pn a');
-    const lbl=!e.target.closest('a,button')&&e.target.closest('[data-cursor]');
+    const lbl=!e.target.closest('a,button,.hw,.pal')&&e.target.closest('[data-cursor]');
     const want=proj?'View more':lbl?lbl.dataset.cursor:null;
     if(want){if(mode!=='hover'||target!==want){mode='hover';mc.classList.add('hot');say(want,true);}}
     else if(mode==='hover'){mode='idle';mc.classList.remove('hot');say(IDLE[idle],true,nextIdle);}
@@ -1546,177 +1665,64 @@ function frame(t){
 if(!reduce)requestAnimationFrame(frame);
 }
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-/* ===== the clay cat =====
-   Built from soft primitives (no model file), lit by a studio environment so it reads like matte clay.
-   It follows the cursor with a spring, its pupils track you, it blinks and twitches its ears.
-   Hold the mouse: paint sprays onto the wall (a 2D canvas, with drips) or straight onto the cat —
-   every part of the cat carries its own paint texture, so the paint sticks and turns with it. */
-import * as THREE from 'three';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-const hero=document.getElementById('hero'),cv=document.getElementById('cat'),wall=document.getElementById('paint');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-const scene=new THREE.Scene();
-scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
-const camera=new THREE.PerspectiveCamera(30,1,.1,50);camera.position.set(0,0,9.5);
-const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(-3,4,6);key.castShadow=true;
-key.shadow.mapSize.set(1024,1024);key.shadow.radius=6;key.shadow.bias=-.0008;
-Object.assign(key.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:1,far:20});scene.add(key);
-scene.add(new THREE.HemisphereLight(0xffffff,0xd9d9de,.55));
-
-/* ---- paintable clay material: every mesh gets its own canvas texture ---- */
-const BASE='#f3f3f4',paintables=[];
-function clay(size=512){
-  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle=BASE;x.fillRect(0,0,size,size);
-  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
-  const m=new THREE.MeshPhysicalMaterial({map:tex,roughness:.58,metalness:0,clearcoat:.12,clearcoatRoughness:.6,sheen:.35,sheenRoughness:.8,sheenColor:new THREE.Color('#ffffff')});
-  m.userData={c,x,tex,size};return m;
+<script>
+/* ===== spray paint over the whole hero =====
+   A canvas sits on top of the desk (pointer-events off, so everything stays clickable).
+   Hold the mouse on empty space to spray: a dense wet core, a soft mist, flecks and
+   splatter around it, and when paint builds up in one place it runs down in drips. */
+{
+const hero=document.getElementById('hero'),cv=document.getElementById('paint'),cx=cv.getContext('2d');
+let dpr=1,W=0,H=0,color='#ff4fa8',down=false,last=null,cur=null,raf=0,still=0,t0=0;
+const drips=[],load=new Map();             /* paint build-up per 24px cell, feeds the drips */
+function size(){const old=document.createElement('canvas');old.width=cv.width;old.height=cv.height;if(cv.width)old.getContext('2d').drawImage(cv,0,0);
+  dpr=Math.min(devicePixelRatio||1,2);W=hero.clientWidth;H=hero.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
+  cx.setTransform(dpr,0,0,dpr,0,0);if(old.width)cx.drawImage(old,0,0,old.width/dpr,old.height/dpr);}
+size();addEventListener('resize',size);
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const g=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+function puff(x,y,R,amt){
+  const [r,gg,b]=rgb(color),c=a=>`rgba(${r},${gg},${b},${a})`;
+  /* mist */
+  let gr=cx.createRadialGradient(x,y,0,x,y,R*2.2);gr.addColorStop(0,c(.10*amt));gr.addColorStop(1,c(0));cx.fillStyle=gr;cx.beginPath();cx.arc(x,y,R*2.2,0,7);cx.fill();
+  /* wet core: builds thick, saturated paint */
+  gr=cx.createRadialGradient(x,y,0,x,y,R*.9);gr.addColorStop(0,c(.55*amt));gr.addColorStop(.55,c(.32*amt));gr.addColorStop(1,c(0));cx.fillStyle=gr;cx.beginPath();cx.arc(x,y,R*.9,0,7);cx.fill();
+  /* fine flecks, gaussian around the nozzle */
+  cx.fillStyle=c(.85);
+  for(let i=0;i<70*amt;i++){const d=Math.abs(g())*R*.75,a=Math.random()*6.283,s=Math.random()*1.5+.35;cx.beginPath();cx.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,s,0,7);cx.fill();}
+  /* stray splatter far out */
+  for(let i=0;i<4*amt;i++){const d=R*(1.1+Math.random()*1.6),a=Math.random()*6.283;cx.fillStyle=c(.5+Math.random()*.5);cx.beginPath();cx.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,Math.random()*1.4+.3,0,7);cx.fill();}
+  /* build-up → drip */
+  const k=((x/24)|0)+','+((y/24)|0),v=(load.get(k)||0)+amt;load.set(k,v);
+  if(v>14&&drips.length<60&&Math.random()<.18){load.set(k,v-9);drips.push({x:x+g()*R*.3,y:y+R*.35,w:2.6+Math.random()*3.2,v:.9+Math.random()*1.1,life:60+Math.random()*120,col:color});}
 }
-function part(geo,size){const m=new THREE.Mesh(geo,clay(size));m.castShadow=m.receiveShadow=true;paintables.push(m);return m;}
-function shape(geo,fn){const p=geo.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);fn(v);p.setXYZ(i,v.x,v.y,v.z);}geo.computeVertexNormals();return geo;}
-
-const cat=new THREE.Group(),head=new THREE.Group();cat.add(head);scene.add(cat);
-/* head: a soft, bottom-heavy rounded block */
-const headGeo=shape(new THREE.SphereGeometry(1,128,96),v=>{
-  const wide=1+.14*Math.max(0,-v.y)-.04*Math.max(0,v.y);
-  v.x*=1.42*wide;v.y*=1.08;v.z*=.86;
-  v.y-=.06*v.x*v.x*Math.max(0,-v.y);                 /* a gentle jowl */
-});
-head.add(part(headGeo,1024));
-/* ears: rounded triangles with a raised inner panel */
-function earGeo(s){return shape(new THREE.SphereGeometry(1,64,48),v=>{const t=(v.y+1)/2;v.x*=.48*s*(1-.7*t);v.y*=.56*s;v.z*=.34*s;v.x+=.1*s*t*t;});}
-const ears=[];
-for(const side of[-1,1]){
-  const g=new THREE.Group();g.position.set(side*.84,.8,.02);g.rotation.set(-.12,side*-.18,-side*.3);
-  const outer=part(earGeo(1),256);outer.scale.x=side;g.add(outer);
-  const inner=part(earGeo(.62),256);inner.scale.x=side;inner.position.set(side*.03,-.05,.17);g.add(inner);
-  head.add(g);ears.push(g);
-}
-/* eyes + pupils */
-const pupils=[],eyeBalls=[];
-for(const side of[-1,1]){
-  const eye=part(shape(new THREE.SphereGeometry(.33,64,48),v=>{v.z*=.5;}),256);eye.position.set(side*.37,.1,.74);head.add(eye);eyeBalls.push(eye);
-  const pu=part(shape(new THREE.SphereGeometry(.15,48,32),v=>{v.z*=.55;}),128);pu.position.set(side*.37,.1,.9);head.add(pu);pupils.push(pu);pu.userData.home=pu.position.clone();
-}
-/* nose: a soft rounded triangle */
-const nose=part(shape(new THREE.SphereGeometry(.15,48,32),v=>{v.x*=1.2*(1-.35*Math.max(0,-v.y/.15));v.y*=.78;v.z*=.7;}),128);nose.position.set(0,-.2,.84);head.add(nose);
-/* muzzle cheeks */
-for(const side of[-1,1]){const ch=part(shape(new THREE.SphereGeometry(.21,48,32),v=>{v.y*=.72;v.z*=.55;}),256);ch.position.set(side*.17,-.42,.72);head.add(ch);}
-/* whiskers: three soft raised strokes per side, sitting on the head surface */
-const surfZ=(x,y)=>{const nx=x/1.42,ny=y/1.08,q=1-nx*nx-ny*ny;return q>0?.86*Math.sqrt(q):0;};
-for(const side of[-1,1])for(const [y,a] of [[-.16,.12],[-.3,0],[-.44,-.12]]){
-  const w=part(new THREE.CapsuleGeometry(.022,.28,6,12),64);
-  const x=side*.8;w.position.set(x,y,surfZ(x,y)-.01);w.rotation.z=Math.PI/2+side*a;w.rotation.y=side*.5;head.add(w);
-}
-/* soft contact shadow */
-const shc=document.createElement('canvas');shc.width=shc.height=256;{const g=shc.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'rgba(40,40,48,.34)');r.addColorStop(.45,'rgba(40,40,48,.16)');r.addColorStop(1,'rgba(40,40,48,0)');g.fillStyle=r;g.fillRect(0,0,256,256);}
-const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shc),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(0,-1.26,.1);sh.scale.set(3.6,2.1,1);scene.add(sh);
-
-/* ---- sizing ---- */
-function size(){const w=hero.clientWidth,h=hero.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
-  const fit=Math.min(1,camera.aspect/1.1);cat.scale.setScalar((w<760?.82:1)*Math.max(.7,fit));camera.updateProjectionMatrix();sizeWall();}
-let wctx=wall.getContext('2d'),wdpr=1;
-function sizeWall(){
-  const old=document.createElement('canvas');old.width=wall.width;old.height=wall.height;if(wall.width)old.getContext('2d').drawImage(wall,0,0);
-  wdpr=Math.min(devicePixelRatio,2);wall.width=hero.clientWidth*wdpr;wall.height=hero.clientHeight*wdpr;
-  wctx=wall.getContext('2d');wctx.setTransform(wdpr,0,0,wdpr,0,0);if(old.width)wctx.drawImage(old,0,0,old.width/wdpr*(1),old.height/wdpr);
-}
-addEventListener('resize',size);size();
-
-/* ---- pointer ---- */
-const ptr={x:0,y:0,nx:0,ny:0,moved:0,down:false,last:{x:0,y:0}};
-let color='#ff4fa8';
-function local(e){const r=hero.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};}
-hero.addEventListener('pointermove',e=>{const p=local(e);ptr.x=p.x;ptr.y=p.y;ptr.nx=p.x/p.w*2-1;ptr.ny=-(p.y/p.h*2-1);ptr.moved=performance.now();},{passive:true});
-hero.addEventListener('pointerdown',e=>{
-  if(e.button!==0||e.pointerType==='touch'||e.target.closest('a,button,.pal'))return;
-  const p=local(e);ptr.x=p.x;ptr.y=p.y;ptr.last={x:p.x,y:p.y};ptr.down=true;ptr.still=0;hero.setPointerCapture(e.pointerId);e.preventDefault();
-  squash=1;
-});
-const up=()=>{ptr.down=false;};hero.addEventListener('pointerup',up);hero.addEventListener('pointercancel',up);
-document.querySelectorAll('.pal [data-c]').forEach(b=>b.addEventListener('click',()=>{color=b.dataset.c;document.querySelectorAll('.pal [data-c]').forEach(o=>o.classList.toggle('on',o===b));}));
-document.getElementById('clean').addEventListener('click',()=>{wctx.clearRect(0,0,wall.width,wall.height);drips.length=0;
-  for(const m of paintables){const d=m.material.userData;d.x.fillStyle=BASE;d.x.fillRect(0,0,d.size,d.size);d.tex.needsUpdate=true;}});
-
-/* ---- spray ---- */
-const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-function hitAt(x,y){ndc.set(x/hero.clientWidth*2-1,-(y/hero.clientHeight*2-1));ray.setFromCamera(ndc,camera);return ray.intersectObjects(paintables,false)[0];}
-const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
-function dot(ctx,x,y,r,a){ctx.globalAlpha=a;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
-function sprayWall(x,y,R,n){
-  wctx.fillStyle=color;
-  dot(wctx,x,y,R*.55,.05);                                    /* soft halo */
-  for(let i=0;i<n;i++){const d=Math.abs(gauss())*R*.42,t=Math.random()*Math.PI*2;dot(wctx,x+Math.cos(t)*d,y+Math.sin(t)*d,Math.random()*1.6+.4,.55+Math.random()*.4);}
-  wctx.globalAlpha=1;
-}
-const dirtied=new Set();
-function sprayCat(hit,R,n){
-  /* paint in the part's own texture space around the hit's UV; scale the radius by how big the texture appears on screen */
-  const m=hit.object,d=m.material.userData,uv=hit.uv;if(!uv)return;
-  const probe=hitAt(ptr.x+R*.5,ptr.y);
-  let k=d.k||.0012;                                        /* uv per screen pixel, remembered per part */
-  if(probe&&probe.object===m&&probe.uv){const du=Math.abs(probe.uv.x-uv.x);if(du>1e-4&&du<.2){k=du/(R*.5);d.k=d.k?d.k*.8+k*.2:k;}}
-  const cx=uv.x*d.size,cy=(1-uv.y)*d.size,s=Math.min(3,k*d.size);
-  d.x.fillStyle=color;
-  dot(d.x,cx,cy,R*.55*s,.06);
-  for(let i=0;i<n;i++){const dd=Math.abs(gauss())*R*.42*s,t=Math.random()*Math.PI*2;dot(d.x,cx+Math.cos(t)*dd*1.0,cy+Math.sin(t)*dd*.5,(Math.random()*1.6+.4)*s,.6+Math.random()*.35);}
-  d.x.globalAlpha=1;dirtied.add(d.tex);
-}
-/* drips: paint held in one place on the wall runs down */
-const drips=[];
-function addDrip(x,y){drips.push({x:x+gauss()*6,y,len:0,max:40+Math.random()*120,w:1.6+Math.random()*2.2,v:.6+Math.random()*.8,c:color});}
-function stepDrips(){
-  for(const dr of drips){if(dr.len>=dr.max)continue;const step=dr.v*(1-dr.len/dr.max)+.15;
-    wctx.globalAlpha=.9;wctx.fillStyle=dr.c;wctx.beginPath();wctx.arc(dr.x,dr.y+dr.len,dr.w,0,Math.PI*2);wctx.fill();dr.len+=step;}
-  for(let i=drips.length-1;i>=0;i--)if(drips[i].len>=drips[i].max)drips.splice(i,1);
-  wctx.globalAlpha=1;
-}
-
-/* ---- life ---- */
-let rx=0,ry=0,vx=0,vy=0,squash=0,blink=0,nextBlink=performance.now()+2500,twitch=[0,0],nextTwitch=performance.now()+4000,visible=true,raf=0,last=performance.now(),ready=false;
-new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible&&!raf)raf=requestAnimationFrame(tick);},{threshold:0}).observe(hero);
-function tick(t){
-  raf=0;if(!visible)return;
-  const dt=Math.min(50,t-last)/16.67;last=t;
-  const idle=t-ptr.moved>3200;
-  const tx=idle&&!reduce?Math.sin(t/2100)*.35:ptr.nx, ty=idle&&!reduce?Math.sin(t/2700)*.18:ptr.ny;
-  /* spring towards the pointer */
-  vx=(vx+((tx*.62)-ry)*.06*dt)*Math.pow(.82,dt);vy=(vy+((-ty*.38)-rx)*.06*dt)*Math.pow(.82,dt);
-  ry+=vx*dt;rx+=vy*dt;
-  head.rotation.set(rx,ry,-vx*.9);
-  cat.position.y=reduce?0:Math.sin(t/1400)*.04;
-  /* pupils look at you */
-  for(const p of pupils){const h=p.userData.home;p.position.x=h.x+THREE.MathUtils.clamp(tx,-1,1)*.11;p.position.y=h.y+THREE.MathUtils.clamp(ty,-1,1)*.1;}
-  /* blink */
-  if(t>nextBlink){blink=1;nextBlink=t+2200+Math.random()*3500;}
-  blink=Math.max(0,blink-.12*dt);const b=blink>0?1-Math.sin(blink*Math.PI)*.92:1;
-  for(const p of pupils)p.scale.y=b;for(const e of eyeBalls)e.scale.y=.25+.75*b;
-  /* ear twitch */
-  if(t>nextTwitch){twitch[Math.random()<.5?0:1]=1;nextTwitch=t+3000+Math.random()*4000;}
-  ears.forEach((g,i)=>{twitch[i]=Math.max(0,twitch[i]-.06*dt);g.rotation.x=-Math.sin(twitch[i]*Math.PI*3)*.18*twitch[i];});
-  /* squash when you start spraying */
-  squash=Math.max(0,squash-.06*dt);const sq=Math.sin(squash*Math.PI)*.06;head.scale.set(1+sq,1-sq,1+sq);
-  /* spray */
-  if(ptr.down){
-    const dx=ptr.x-ptr.last.x,dy=ptr.y-ptr.last.y,dist=Math.hypot(dx,dy),R=34,steps=Math.max(1,Math.ceil(dist/8));
-    for(let s=1;s<=steps;s++){const x=ptr.last.x+dx*s/steps,y=ptr.last.y+dy*s/steps;const ox=ptr.x,oy=ptr.y;ptr.x=x;ptr.y=y;
-      const hit=hitAt(x,y);if(hit)sprayCat(hit,R,26);else sprayWall(x,y,R,30);ptr.x=ox;ptr.y=oy;}
-    if(dist<1.5){ptr.still=(ptr.still||0)+dt;if(ptr.still>14&&Math.random()<.18&&!hitAt(ptr.x,ptr.y))addDrip(ptr.x,ptr.y+10);}else ptr.still=0;
-    ptr.last={x:ptr.x,y:ptr.y};
+function tick(now){
+  raf=0;const dt=Math.min(40,now-(t0||now));t0=now;
+  if(down&&cur){
+    const sp=last?Math.hypot(cur.x-last.x,cur.y-last.y):0;
+    const R=Math.max(18,34-sp*.35);           /* moving fast thins the line, like a real can */
+    if(last&&sp>4){const n=Math.ceil(sp/5);for(let i=1;i<=n;i++)puff(last.x+(cur.x-last.x)*i/n,last.y+(cur.y-last.y)*i/n,R,.55);}
+    else puff(cur.x,cur.y,R,1.15);
+    still=sp<2?still+dt:0;last={...cur};
   }
-  stepDrips();
-  for(const tx2 of dirtied)tx2.needsUpdate=true;dirtied.clear();
-  renderer.render(scene,camera);
-  if(!ready){ready=true;hero.classList.add('ready');}
-  raf=requestAnimationFrame(tick);
+  for(let i=drips.length-1;i>=0;i--){const d=drips[i],[r,gg,b]=rgb(d.col);
+    const ny=d.y+d.v*(dt/16);cx.strokeStyle=`rgba(${r},${gg},${b},.92)`;cx.lineWidth=d.w;cx.lineCap='round';
+    cx.beginPath();cx.moveTo(d.x,d.y);cx.lineTo(d.x+Math.sin(ny*.05)*.3,ny);cx.stroke();
+    d.y=ny;d.v*=.992;d.w*=.9975;d.life-=dt/16;
+    if(d.life<=0||d.v<.08||d.y>H){cx.fillStyle=`rgba(${r},${gg},${b},.95)`;cx.beginPath();cx.ellipse(d.x,d.y,d.w*.75,d.w*.95,0,0,7);cx.fill();drips.splice(i,1);}}
+  if(down||drips.length)raf=requestAnimationFrame(tick);
 }
-raf=requestAnimationFrame(tick);
+const go=()=>{if(!raf)raf=requestAnimationFrame(tick);};
+const pos=e=>{const r=hero.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+hero.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.pointerType==='touch'||e.target.closest('a,button,.hw,.pal,[contenteditable]'))return;
+  down=true;cur=pos(e);last=null;t0=0;hero.setPointerCapture(e.pointerId);hero.classList.add('spraying');e.preventDefault();go();});
+hero.addEventListener('pointermove',e=>{if(down)cur=pos(e);});
+const up=()=>{down=false;hero.classList.remove('spraying');};
+hero.addEventListener('pointerup',up);hero.addEventListener('pointercancel',up);
+document.querySelectorAll('.pal [data-c]').forEach(b=>b.addEventListener('click',()=>{color=b.dataset.c;document.querySelectorAll('.pal [data-c]').forEach(o=>o.classList.toggle('on',o===b));}));
+document.getElementById('clean').addEventListener('click',()=>{cx.clearRect(0,0,W,H);drips.length=0;load.clear();});
+window.__spray={puff:(x,y,n=1)=>{for(let i=0;i<n;i++)puff(x,y,30,1.15);},go};
+}
 </script>
 
 </body>
