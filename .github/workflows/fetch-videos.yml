@@ -21,7 +21,7 @@ jobs:
             [ -z "$out" ] && continue
             [ -f "$out" ] && continue
             curl -sSfL "$url" -o /tmp/src.mp4
-            ffmpeg -loglevel error -y -i /tmp/src.mp4 -an -vf "scale=720:-2${extra:+,$extra}" -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -movflags +faststart "$out"
+            ffmpeg -nostdin -loglevel error -y -i /tmp/src.mp4 -an -vf "scale=720:-2${extra:+,$extra}" -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -movflags +faststart "$out"
           done < .github/videos.txt
       - name: Commit the videos
         run: |
