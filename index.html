@@ -240,7 +240,10 @@
   /* about */
   .about{padding-top:160px}
   .about-grid{display:grid;grid-template-columns:1fr 3fr;gap:var(--pad)}
-  .about-side{display:flex;flex-direction:column;gap:24px}
+  .about-title{margin-bottom:40px}
+  .about-grid{align-items:start}
+  .about-side{display:flex;flex-direction:column}
+  .about-grid>div>.h2{margin-top:-.12em}
   .about-photo{margin:0;border-radius:var(--rimg);overflow:hidden;aspect-ratio:4/5;background:var(--soft);max-width:360px}
   .about-photo img{width:100%;height:100%;object-fit:cover;display:block}
   .about-cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--pad);margin-top:48px;max-width:900px}
@@ -522,9 +525,9 @@
   </section>
 
   <section class="about" id="about">
+    <h2 class="h1 about-title reveal">About</h2>
     <div class="about-grid">
       <div class="about-side">
-        <span class="up mute reveal">About</span>
         <figure class="about-photo reveal"><img src="img/toni.jpg" alt="Antonia Orel, smiling in a sunlit garden" width="960" height="1200" loading="lazy"></figure>
       </div>
       <div>
