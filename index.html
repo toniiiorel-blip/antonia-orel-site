@@ -212,7 +212,7 @@
   @media (max-width:900px){.h-hint{display:none}}
   @media (pointer:coarse){.ft-say{visibility:hidden}}
   .h-touch{display:none;color:var(--mute);white-space:nowrap}
-  .hero{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .hero{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
   @media (pointer:coarse){.h-spray{flex-direction:column;gap:10px;top:auto;bottom:calc(28px + env(safe-area-inset-bottom))}.h-touch{display:block}}
   /* works */
   .works{padding-top:160px;padding-bottom:40px}
@@ -352,7 +352,7 @@
   .mc.scroll .mc-ptr{transform:scale(1.15)}
   .mc.scroll .mc-arrow{opacity:0;transform:scale(.5) rotate(20deg)}
   .mc.scroll .mc-hand{opacity:1;transform:none}
-  .mc-tag{position:absolute;left:26px;top:34px;display:flex;align-items:center;background:var(--pink);color:#fff;font:500 16px/1 'Inter',system-ui,sans-serif;padding:8px 12px;border-radius:10px;white-space:nowrap;box-shadow:0 3px 10px rgba(255,79,168,.32);transform-origin:0 0;will-change:transform}
+  .mc-tag{position:absolute;left:26px;top:34px;display:flex;align-items:center;background:var(--pink);color:#fff;font:500 16px/1 'Inter',system-ui,sans-serif;padding:8px 12px;border-radius:10px;white-space:nowrap;transform-origin:0 0;will-change:transform}
   .mc.flip .mc-tag{left:auto;right:26px;transform-origin:100% 0}
   .mc.scroll .mc-tag{top:52px;left:40px}
   .mc.scroll.flip .mc-tag{left:auto;right:40px}
@@ -361,7 +361,6 @@
   .mc-caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:#fff;border-radius:1px;animation:blink 1s steps(1) infinite;vertical-align:-2px}
   .mc-tag.typing .mc-caret{animation:none;opacity:1}
   @keyframes blink{50%{opacity:0}}
-  .mc.yay .mc-tag{box-shadow:0 6px 18px rgba(255,79,168,.45)}
   .mc-in{font:inherit;color:#fff;background:transparent;border:0;outline:0;padding:0;margin:0;min-width:8ch;caret-color:#fff}
   .mc-in::placeholder{color:rgba(255,255,255,.75)}
   .mc.chat .mc-tag{border-radius:10px 18px 18px 18px;padding:10px 14px}
@@ -529,7 +528,7 @@
     <div class="oc" style="right:12%;top:38%;--d:2.4s;--path:p2"><svg viewBox="0 0 32 32"><path d="M5 3.8 27 12.8c1.1.5 1 2.1-.1 2.4l-8.7 2.7-3 8.9c-.4 1.1-1.9 1.2-2.4.1L3.6 5.6C3.1 4.5 4 3.4 5 3.8Z" fill="#16a86a" stroke="#fff" stroke-width="2"/></svg><span style="background:#16a86a">Mia</span></div>
     <canvas id="paint" aria-hidden="true"></canvas>
     <div class="h-spray">
-      <span class="h-touch">Press and hold to spray</span>
+      <span class="h-touch">Use two fingers to spray</span>
       <div class="pal" role="group" aria-label="Spray colour">
         <button class="on" style="--c:#ff4fa8" data-c="#ff4fa8" aria-label="Pink"></button>
         <button style="--c:#141414" data-c="#141414" aria-label="Black"></button>
@@ -1854,21 +1853,14 @@ hero.addEventListener('pointerdown',e=>{
 hero.addEventListener('pointermove',e=>{if(down)cur=pos(e);});
 const up=()=>{down=false;hero.classList.remove('spraying');};
 hero.addEventListener('pointerup',up);hero.addEventListener('pointercancel',up);
-/* touch: press and hold (~0.2s) to start spraying, then drag to paint; a quick swipe still scrolls the page */
-let hold=0,ts=null;
-const tpos=t=>{const r=hero.getBoundingClientRect();return {x:t.clientX-r.left,y:t.clientY-r.top};};
+/* touch: one finger scrolls the page, two fingers spray (paint lands between them) */
+const tmid=ts_=>{const r=hero.getBoundingClientRect(),a=ts_[0],b=ts_[1];return {x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2-r.top};};
+let ts=null;
 hero.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1||e.target.closest('a,button,.hw,.pal,[contenteditable]'))return;
-  const p=tpos(e.touches[0]);measure();if(inZone(p.x,p.y))return;
-  ts=p;clearTimeout(hold);
-  hold=setTimeout(()=>{down=true;cur={...ts};last=null;t0=0;hero.classList.add('spraying');if(navigator.vibrate)navigator.vibrate(8);go();},200);
-},{passive:true});
-hero.addEventListener('touchmove',e=>{
-  const p=tpos(e.touches[0]);
-  if(down){e.preventDefault();cur=p;return;}
-  if(ts&&Math.hypot(p.x-ts.x,p.y-ts.y)>10){clearTimeout(hold);ts=null;}
+  if(e.touches.length===2){e.preventDefault();down=true;cur=tmid(e.touches);last=null;t0=0;ts=1;hero.classList.add('spraying');if(navigator.vibrate)navigator.vibrate(8);go();}
 },{passive:false});
-const tend=()=>{clearTimeout(hold);ts=null;up();};
+hero.addEventListener('touchmove',e=>{if(down&&e.touches.length>=2){e.preventDefault();cur=tmid(e.touches);}},{passive:false});
+const tend=e=>{if(e.touches.length<2&&ts){ts=null;up();}};
 hero.addEventListener('touchend',tend);hero.addEventListener('touchcancel',tend);
 hero.addEventListener('contextmenu',e=>{if(down||ts)e.preventDefault();});
 document.querySelectorAll('.pal [data-c]').forEach(b=>b.addEventListener('click',()=>{color=b.dataset.c;document.querySelectorAll('.pal [data-c]').forEach(o=>o.classList.toggle('on',o===b));}));
