@@ -93,16 +93,29 @@
 
   .hero{position:relative;height:100vh;height:100svh;min-height:540px;padding:0;overflow:hidden;background:#e4e4e6}
   #clay{display:block;width:100%;height:100%;pointer-events:none}
-  .hero h1{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:90%;font-size:var(--h1);text-align:center}
-  .hero.ready h1{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-  .h-ctas{position:absolute;bottom:32px;left:0;right:0;display:flex;gap:12px;justify-content:center;z-index:8;pointer-events:none}
+
+  .h-copy{position:absolute;left:var(--pad);top:50%;transform:translateY(-50%);z-index:5;pointer-events:none}
+  .h-title{font-size:var(--h1);line-height:1.02;letter-spacing:-.01em}
+  .h-title .ln{display:block;overflow:hidden;padding-bottom:.27em;margin-bottom:-.21em}
+  .h-title .ln2{color:var(--pink)}
+  .h-title .c{display:inline-block;white-space:pre;transform:translateY(105%);opacity:0;filter:blur(6px);animation:hrise .9s cubic-bezier(.23,1,.32,1) forwards;animation-delay:calc(.25s + var(--i)*28ms)}
+  @keyframes hrise{to{transform:none;opacity:1;filter:none}}
+  .hero .h-title{font-size:clamp(36px,5.15vw,100px);letter-spacing:-.045em}
+  .h-ctas{display:flex;gap:12px;margin-top:30px}
   .h-ctas a{pointer-events:auto}
-  @media(pointer:coarse){.h-ctas{bottom:calc(116px + env(safe-area-inset-bottom))}.hero .h-touch{color:#555}}
+  .hero .h-spray{opacity:1;animation:none;top:auto;bottom:calc(5% + env(safe-area-inset-bottom));left:72%}
+  .hero .h-touch{color:#444}
+  @media(max-width:820px){
+    .hero{min-height:650px}
+    .h-copy{left:0;right:0;top:74px;transform:none;text-align:center}
+    .hero .h-title{font-size:clamp(32px,10vw,54px)}
+    .h-ctas{justify-content:center;margin-top:15px}
+    .hero .h-spray{left:50%;bottom:calc(24px + env(safe-area-inset-bottom))}
+  }
   @media(max-width:380px){.h-ctas .btn{padding:0 12px;gap:6px}.h-ctas{gap:8px}}
-  .hero .h-spray{opacity:1;animation:none}
-  @media(pointer:fine){.hero .h-spray{top:72px}}
-
-
+  @media(prefers-reduced-motion:reduce){.h-title .c{transform:none;opacity:1;filter:none}}
+  .hero:not(.ready) .h-copy{left:50%;top:50%;transform:translate(-50%,-50%);width:100%;text-align:center}
+  .hero:not(.ready) .h-ctas{justify-content:center}
   /* spray can cursor */
   .can{position:fixed;left:0;top:0;z-index:301;pointer-events:none;width:90px;height:100px;opacity:0;transition:opacity .15s ease}
   html.can-on .can{opacity:1}
@@ -434,12 +447,17 @@
 
   <!-- Interactive clay sculpture with projected spray paint -->
   <section class="hero" id="hero" data-cursor="Hold to spray">
-    <h1>Your favorite brand designer.</h1>
     <canvas id="clay" role="img" aria-label="White clay cat. Hold and drag to spray paint, or use two fingers on touchscreens."></canvas>
+    <div class="h-copy">
+      <h1 class="h-title" aria-label="Your favorite brand designer.">
+        <span class="ln ln1" data-t="Your favorite"></span>
+        <span class="ln ln2" data-t="brand designer."></span>
+      </h1>
       <div class="h-ctas">
         <a class="btn" href="mailto:ginnntonnyyy@gmail.com" data-label="Start a project"></a>
         <a class="btn light" href="#work" data-label="See work"></a>
       </div>
+    </div>
 
     <canvas id="paint" aria-hidden="true"></canvas>
     <div class="h-spray">
@@ -1763,7 +1781,7 @@ function clayCat(hero, brush) {
     layout(location=2) in vec2 uv;
     layout(location=3) in float ao;
     uniform vec4 turn;
-    uniform vec3 fit;
+    uniform vec4 fit;
     uniform bool wall, stamp;
     out vec3 screen,n;
     out vec2 tex;
@@ -1774,31 +1792,63 @@ function clayCat(hero, brush) {
     }
     void main(){
       vec3 q=rotateHead(p);
-      vec3 clip=wall?vec3(p.xy,.95):vec3(q.xy*fit.xy+vec2(0.,fit.z),-q.z*.55);
+      vec3 clip=wall?vec3(p.xy,.95):vec3(q.xy*fit.xy+fit.zw,-q.z*.55);
       gl_Position=vec4(stamp?vec3(uv*2.-1.,0.):clip,1.);
       screen=clip*.5+.5; n=rotateHead(normal); tex=uv; shade=ao;
     }`);
   shader(gl.FRAGMENT_SHADER,`
     precision highp float;
-    uniform sampler2D pigment,depthMap;
+    uniform sampler2D pigment,depthMap,shadowMap;
+    uniform vec4 fit;
+    uniform bool silhouette;
+    float penumbra(vec2 p, float radius){
+      float occ=0.;
+      for(int i=0;i<10;i++){
+        float a=float(i)*2.399963;
+        vec2 offset=vec2(cos(a),sin(a))*sqrt((float(i)+.5)/10.);
+        occ+=textureLod(shadowMap,p+offset*fit.xy*radius,3.).r;
+      }
+      return occ/10.;
+    }
     uniform bool wall,stamp;
     in vec3 screen,n;
     in vec2 tex;
     in float shade;
     out vec4 frag;
     void main(){
+      if(silhouette){frag=vec4(1.);return;}
       if(stamp){
         if(screen.z>texture(depthMap,screen.xy).r+.009 || (!wall && n.z<0.))discard;
         frag=texture(pigment,screen.xy);return;
       }
       vec4 ink=texture(pigment,tex);
+      if(wall){
+        // A matte surface receives a diffuse, offset shadow from the moving head.
+        vec2 p=tex-vec2(.036,-.061)*fit.xy;
+        float shadow=.15*penumbra(p,.105)+.10*penumbra(p,.045);
+        vec3 base=vec3(228.,228.,230.)/255.;
+        vec3 matte=mix(base,ink.rgb/max(ink.a,.001),ink.a*.90);
+        frag=vec4(matte*(1.-shadow*vec3(.97,1.,.89)),1.);
+        return;
+      }
       vec3 N=normalize(n);
-      float diffuse=dot(N,normalize(vec3(-.24,.89,.42)));
+      vec3 L=normalize(vec3(-.46,.78,.60));
+      float diffuse=dot(N,L);
       float rim=pow(1.-abs(N.z),3.);
-      float soft=pow(max(0.,dot(N,normalize(vec3(-.18,.72,.67)))),9.);
-      float light=.886+.089*diffuse+.022*soft+.047*rim-shade;
-      vec3 clay=wall?vec3(228.,228.,230.)/255.:vec3(light,light,light+.007);
-      frag=vec4(clay*(1.-ink.a)+ink.rgb*(wall?1.:min(1.09,light*1.1)),1.);
+      float soft=pow(max(0.,dot(N,normalize(vec3(-.22,.64,.74)))),9.);
+      float light=.848+.146*diffuse+.042*soft+.073*rim-1.18*shade;
+      vec3 clay=vec3(light,light,light+.011);
+      // The wet film has a raised edge and a tighter reflection than bare clay.
+      float wet=smoothstep(.05,.93,ink.a);
+      vec2 slope=vec2(dFdx(ink.a),dFdy(ink.a));
+      vec3 film=normalize(N-vec3(clamp(slope*1.6,vec2(-.22),vec2(.22)),0.));
+      vec3 R=reflect(vec3(0.,0.,-1.),film);
+      float shine=pow(max(0.,dot(R,L)),24.);
+      float strip=pow(max(0.,dot(R,normalize(vec3(.85,.35,.25)))),45.);
+      float fresnel=pow(1.-max(0.,film.z),4.);
+      float exposure=.78+.36*dot(film,L)-1.15*shade+.08*rim;
+      vec3 enamel=ink.rgb*max(.26,exposure)+wet*(.42*shine+.23*strip+.18*fresnel+.055*soft);
+      frag=vec4(clay*(1.-ink.a)+enamel,1.);
     }`);
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
@@ -1826,24 +1876,42 @@ function clayCat(hero, brush) {
   }
   const size=matchMedia('(pointer:coarse)').matches?1024:2048;
   const skin=texture(size,size),skinF=target(skin),back=texture(size,size),backF=target(back);
+  const silhouette=loc('silhouette');
+  gl.uniform1i(loc('shadowMap'),2);
+  const shadow=gl.createTexture();bind(shadow);
+  gl.texStorage2D(gl.TEXTURE_2D,10,gl.RGBA8,512,512);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+  const shadowF=target(shadow);
   let depth,depthF,spray,yaw=0,pitch=0,tx=0,ty=0,frame=0,dirty=true;
   const fb=f=>gl.bindFramebuffer(gl.FRAMEBUFFER,f);
   function draw(bg,tex){
     bind(tex);gl.uniform1i(wall,+bg);
     gl.drawElements(gl.TRIANGLES,bg?6:count,gl.UNSIGNED_INT,bg?count*4:0);
   }
-  function render(){
+  function render(moved=true){
     fb(null);gl.viewport(0,0,canvas.width,canvas.height);
     gl.uniform4f(turn,cos(yaw),sin(yaw),cos(pitch),sin(pitch));
     gl.uniform1i(stamp,0);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
-    draw(true,back);draw(false,skin);dirty=true;
+    if(moved){
+      gl.activeTexture(gl.TEXTURE2);bind(null);gl.activeTexture(gl.TEXTURE0);
+      fb(shadowF);gl.viewport(0,0,512,512);gl.disable(gl.DEPTH_TEST);
+      gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1i(silhouette,1);draw(false,skin);
+      gl.uniform1i(silhouette,0);fb(null);
+      gl.activeTexture(gl.TEXTURE2);bind(shadow);gl.generateMipmap(gl.TEXTURE_2D);gl.activeTexture(gl.TEXTURE0);
+      gl.viewport(0,0,canvas.width,canvas.height);gl.enable(gl.DEPTH_TEST);
+      dirty=true;
+    }
+    draw(true,back);draw(false,skin);
   }
   function resize(){
     const w=hero.clientWidth,h=hero.clientHeight,scale=min(devicePixelRatio,2,2300/max(w,h));
     canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
-    const coarse=matchMedia('(pointer:coarse)').matches,top=coarse?68:124,bottom=coarse?166:102;
-    const radius=min(w*.436,(h-top-bottom)*.49);
-    gl.uniform3f(fit,2*radius/w,2*radius/h,(bottom-top)/h);
+    const stacked=matchMedia('(max-width:820px)').matches;
+    const top=stacked?hero.querySelector('.h-copy').getBoundingClientRect().bottom-hero.getBoundingClientRect().top+14:76;
+    const bottom=h-(hero.querySelector('.h-spray').getBoundingClientRect().top-hero.getBoundingClientRect().top)+20;
+    const radius=min(w*(stacked?.431:.221),(h-top-bottom)*.48);
+    gl.uniform4f(fit,2*radius/w,2*radius/h,stacked?0:.44,(bottom-top)/h);
     gl.deleteTexture(depth);gl.deleteTexture(spray);gl.deleteFramebuffer(depthF);
     depth=texture(canvas.width,canvas.height,true);depthF=target(depth,true);
     spray=texture(brush.width,brush.height);render();
@@ -1863,7 +1931,7 @@ function clayCat(hero, brush) {
     hero.addEventListener('pointerleave',()=>aim(0,0));
     hero.addEventListener('pointerup',()=>aim(tx,ty));
   }
-  resize();addEventListener('resize',resize);
+  hero.classList.add("ready");resize();addEventListener('resize',resize);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   return {
     apply(){
@@ -1877,7 +1945,7 @@ function clayCat(hero, brush) {
       gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,brush);
       gl.viewport(0,0,size,size);gl.uniform1i(stamp,1);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);
       fb(skinF);draw(false,spray);fb(backF);draw(true,spray);
-      gl.disable(gl.BLEND);render();dirty=false;
+      gl.disable(gl.BLEND);render(false);dirty=false;
     },
     clear(){for(const f of [skinF,backF]){fb(f);gl.clear(gl.COLOR_BUFFER_BIT);}render();}
   };
@@ -1890,10 +1958,14 @@ function size(){const old=document.createElement('canvas');old.width=cv.width;ol
   dpr=Math.min(devicePixelRatio||1,2);W=hero.clientWidth;H=hero.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
   cx.setTransform(dpr,0,0,dpr,0,0);if(old.width)cx.drawImage(old,0,0,old.width/dpr,old.height/dpr);}
 size();addEventListener('resize',size);
+let k=0;
+hero.querySelectorAll('.h-title .ln').forEach(line=>{
+  line.innerHTML=[...line.dataset.t].map(c=>`<span class="c" style="--i:${k++}">${c}</span>`).join('');
+});
 let cat;
 try{cat=clayCat(hero,cv);}catch(error){console.warn('Clay renderer unavailable',error);}
 if(cat){hero.classList.add('ready');cv.style.display='none';}
-else hero.querySelector('#clay').hidden=true;
+else {hero.classList.remove("ready");hero.querySelector('#clay').hidden=true;}
 addEventListener('blur',()=>{down=false;hero.classList.remove('spraying');});
 /* neutral zones: the menu bar and the calls to action stay clean — paint never sticks there */
 const NEUTRAL='.site-nav .logo,.site-nav .nav-links a,.site-nav .nav-r,.site-nav .nav-menu,.h-ctas .btn,.h-spray';
