@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Antonia Orel — 3D Graphic Artist</title>
+<meta name="description" content="Antonia (Tony) Orel — graphic artist specializing in 3D design. Tel Aviv." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500&display=swap" rel="stylesheet" />
+<style>
+  /* Type scale: headings 64 / 40 / 32 / 24 px · running text 16px · Geist Medium everywhere */
+  :root{
+    --bg:#ffffff; --ink:#111111; --mute:#8c8c8c; --line:#e6e6e6; --soft:#f3f3f1;
+    --h1:64px; --h2:40px; --h3:32px; --h4:24px; --body:16px;
+    --pad:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:'Geist',system-ui,sans-serif;font-weight:500;font-size:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-transform:inherit}
+  img,video{display:block;width:100%}
+  ::selection{background:var(--ink);color:var(--bg)}
+  .up{text-transform:uppercase}
+  .mute{color:var(--mute)}
+  .h1{font-size:var(--h1);line-height:1;letter-spacing:-.03em;text-transform:uppercase}
+  .h2{font-size:var(--h2);line-height:1.05;letter-spacing:-.025em;text-transform:uppercase}
+  .h3{font-size:var(--h3);line-height:1.12;letter-spacing:-.02em;text-transform:uppercase}
+  .h4{font-size:var(--h4);line-height:1.15;letter-spacing:-.015em;text-transform:uppercase}
+  .hov{transition:color .25s}.hov:hover{color:var(--mute)}
+  section{padding:0 var(--pad)}
+  @media (max-width:760px){:root{--h1:44px;--h2:32px;--h3:26px;--h4:24px}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+  /* nav — Yambo-style: name, centred links, local time */
+  nav.site-nav{position:fixed;top:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--pad);padding:18px var(--pad);text-transform:uppercase;color:#fff;mix-blend-mode:difference;line-height:1}
+  .nav-links{display:flex;gap:22px}
+  .nav-links a{transition:opacity .25s cubic-bezier(.23,1,.32,1)}
+  @media (hover:hover) and (pointer:fine){.nav-links:hover a{opacity:.4}.nav-links a:hover{opacity:1}}
+  .nav-r{justify-self:end;white-space:nowrap}
+  @media (max-width:760px){nav.site-nav{grid-template-columns:1fr auto}.nav-links{display:none}}
+
+  /* hero placeholder */
+  .hero{padding-top:96px}
+  .hero-slot{height:calc(100vh - 116px);min-height:480px;background:var(--soft);display:grid;place-items:center;text-transform:uppercase}
+
+  /* works */
+  .works{padding-top:160px;padding-bottom:40px}
+  .works-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+  .controls{display:flex;gap:24px;flex-wrap:wrap;text-transform:uppercase}
+  .controls .grp{display:flex;gap:16px;flex-wrap:wrap}
+  .controls button{color:var(--mute);transition:color .25s}
+  .controls button:hover,.controls button.on{color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px var(--pad)}
+  .card{display:block}
+  .card.hide,.irow.hide{display:none}
+  .thumb{aspect-ratio:4/3;overflow:hidden;background:var(--soft)}
+  .thumb img,.thumb video{height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+  .card:hover .thumb img,.card:hover .thumb video{transform:scale(1.03)}
+  .card-info{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:14px}
+  .card-info span{text-transform:uppercase;white-space:nowrap}
+  .grid.off{display:none}
+  @media (max-width:760px){.grid{grid-template-columns:1fr;gap:40px}}
+
+  .index{display:none;border-top:1px solid var(--line)}
+  .index.on{display:block}
+  .irow{display:grid;grid-template-columns:56px 1.6fr 1fr 1fr 64px;gap:var(--pad);align-items:baseline;padding:18px 0;border-bottom:1px solid var(--line);text-transform:uppercase;transition:color .25s}
+  .irow:hover{color:var(--mute)}
+  .irow .r{text-align:right}
+  .preview{position:fixed;top:0;left:0;width:280px;aspect-ratio:4/3;pointer-events:none;z-index:40;overflow:hidden;opacity:0;transform:translate(-50%,-50%);transition:opacity .25s}
+  .preview.show{opacity:1}
+  .preview img{height:100%;object-fit:cover}
+  @media (max-width:760px){.irow{grid-template-columns:40px 1fr 56px}.irow .c3,.irow .c4{display:none}.preview{display:none}}
+
+  /* lab */
+  .lab{padding-top:160px;overflow:hidden}
+  .lab-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:32px}
+  .lab-track{display:flex;gap:var(--pad);width:max-content;animation:slide 70s linear infinite}
+  .lab-track:hover{animation-play-state:paused}
+  .lab-track img{height:clamp(220px,28vw,360px);width:auto}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  /* about */
+  .about{padding-top:160px}
+  .about-grid{display:grid;grid-template-columns:1fr 3fr;gap:var(--pad)}
+  .about-cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--pad);margin-top:48px;max-width:900px}
+  .rows{margin-top:48px;border-top:1px solid var(--line)}
+  .rowi{display:grid;grid-template-columns:1fr 3fr;gap:var(--pad);padding:14px 0;border-bottom:1px solid var(--line);text-transform:uppercase}
+  @media (max-width:760px){.about-grid,.about-cols{grid-template-columns:1fr}.rowi{grid-template-columns:1fr 2fr}}
+
+  /* contact */
+  .contact{padding-top:200px;padding-bottom:var(--pad)}
+  .talk{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--pad);text-transform:uppercase}
+  .talk .lbl{grid-column:3;text-align:right}
+  .talk .lnk{grid-column:4}
+  .talk .lnk a,.talk .lnk button{display:block;text-align:left}
+  .sign{margin-top:160px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;text-transform:uppercase}
+  @media (max-width:760px){.talk{grid-template-columns:1fr 2fr}.talk .lbl{grid-column:1;text-align:left}.talk .lnk{grid-column:2}}
+
+  /* project page */
+  .case{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+  .case.open{opacity:1;visibility:visible}
+  .cs{padding:96px var(--pad) 0}
+  .cs-title{padding:120px 0 120px}
+  .cs-meta{display:flex;gap:40px;flex-wrap:wrap;text-transform:uppercase;margin-bottom:16px}
+  .cs-meta>div,.cs-facts>div{display:flex;gap:12px}
+  .cs-media{background:var(--soft)}
+  .cs-about{display:grid;grid-template-columns:1fr;gap:24px;padding:48px 0 120px}
+  .cs-about .more p{max-width:720px}
+  .cs-about .more p+p{margin-top:16px}
+  .cs-facts{display:flex;gap:40px;flex-wrap:wrap;text-transform:uppercase;margin-top:24px}
+  .cs-gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--pad);margin-top:var(--pad)}
+  .cs-gal figure{background:var(--soft)}
+  .cs-gal figure.full{grid-column:1/-1}
+  .cs-next{padding-top:160px}
+  .cs-next .ttl{text-align:center;text-transform:uppercase;margin-bottom:24px}
+  .cs-next .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--pad);width:50%;margin-left:auto}
+  .cs-next .pair a{text-align:center;text-transform:uppercase}
+  .cs-next .pair .thumb{margin-bottom:12px}
+  @media (max-width:760px){.cs-title{padding:80px 0}.cs-gal{grid-template-columns:1fr}.cs-gal figure.full{grid-column:auto}.cs-next .pair{width:100%}}
+
+
+  /* multiplayer-style cursor */
+  :root{--pink:#ff4fa8}
+  @media (hover:hover) and (pointer:fine){html,body,a,button{cursor:none}}
+  .mc{position:fixed;top:0;left:0;z-index:300;pointer-events:none;opacity:0;transition:opacity .2s}
+  .mc.on{opacity:1}
+  .mc-body{transform-origin:5px 4px;transition:transform .35s cubic-bezier(.2,.9,.3,1.4)}
+  .mc.idle .mc-body{animation:breathe 2.4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .mc-ptr{position:relative;width:32px;height:32px;transform-origin:5px 4px;transition:transform .3s cubic-bezier(.2,.9,.3,1.5)}
+  .mc-ptr svg{position:absolute;inset:0;width:32px;height:32px;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));transition:opacity .18s,transform .35s cubic-bezier(.2,.9,.3,1.5)}
+  .mc-ptr svg.mc-hand{inset:auto;left:-22px;top:-20px;width:72px;height:72px;filter:none;opacity:0;transform:scale(.5) rotate(-20deg)}
+  .mc-ptr svg.mc-link{inset:auto;left:-26px;top:-18px;width:72px;height:72px;filter:none;opacity:0;transform:scale(.5) rotate(15deg)}
+  .mc.link .mc-arrow{opacity:0;transform:scale(.5) rotate(-15deg)}
+  .mc.link .mc-link{opacity:1;transform:none}
+  .mc.link.scroll .mc-link{opacity:0;transform:scale(.5)}
+  .mc.link .mc-tag{top:52px;left:42px}
+  .mc.link.flip .mc-tag{left:auto;right:42px}
+  .mc.down .mc-ptr{transform:scale(.8)}
+  .mc.hot .mc-ptr{transform:scale(1.15)}
+  .mc.scroll .mc-ptr{transform:scale(1.15)}
+  .mc.scroll .mc-arrow{opacity:0;transform:scale(.5) rotate(20deg)}
+  .mc.scroll .mc-hand{opacity:1;transform:none}
+  .mc-tag{position:absolute;left:26px;top:34px;display:flex;align-items:center;background:var(--pink);color:#fff;font:500 16px/1 'Geist',system-ui,sans-serif;padding:8px 12px;border-radius:10px;white-space:nowrap;box-shadow:0 3px 10px rgba(255,79,168,.32);transform-origin:0 0;will-change:transform}
+  .mc.flip .mc-tag{left:auto;right:26px;transform-origin:100% 0}
+  .mc.scroll .mc-tag{top:52px;left:40px}
+  .mc.scroll.flip .mc-tag{left:auto;right:40px}
+  .mc-txt{display:inline-block;white-space:pre}
+
+  .mc-caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:#fff;border-radius:1px;animation:blink 1s steps(1) infinite;vertical-align:-2px}
+  .mc-tag.typing .mc-caret{animation:none;opacity:1}
+  @keyframes blink{50%{opacity:0}}
+  .mc.yay .mc-tag{box-shadow:0 6px 18px rgba(255,79,168,.45)}
+  .mc-in{font:inherit;color:#fff;background:transparent;border:0;outline:0;padding:0;margin:0;min-width:8ch;caret-color:#fff}
+  .mc-in::placeholder{color:rgba(255,255,255,.75)}
+  .mc.chat .mc-tag{border-radius:10px 18px 18px 18px;padding:10px 14px}
+  .mc-ring{position:fixed;z-index:299;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid var(--pink);border-radius:50%;animation:ring .55s cubic-bezier(.2,.8,.2,1) forwards}
+  @keyframes ring{to{transform:scale(4);opacity:0}}
+  @media (hover:none),(pointer:coarse){.mc,.mc-ring{display:none}}
+
+  /* prism light (inspired by sunlight through glass) */
+  .prism{position:fixed;inset:0;z-index:47;pointer-events:none;mix-blend-mode:multiply;overflow:hidden;--pi:0;--mx:0;--my:0}
+  .prism i{position:absolute;inset:-10%;display:block}
+  .prism .glow{background:radial-gradient(55% 45% at 4% 2%,rgba(255,214,140,.55),transparent 70%),radial-gradient(38% 36% at 98% 100%,rgba(255,200,170,.32),transparent 70%);opacity:calc(var(--pi)*.95)}
+  .prism .rays{transform-origin:8% 6%;background:conic-gradient(from 100deg at 8% 6%,transparent 0deg,rgba(255,150,90,.55) 7deg,rgba(255,225,120,.6) 11deg,rgba(150,235,170,.5) 15deg,rgba(120,190,255,.5) 19deg,rgba(205,150,255,.45) 23deg,transparent 29deg,transparent 44deg,rgba(255,205,130,.35) 49deg,rgba(160,210,255,.32) 55deg,transparent 62deg);-webkit-mask:radial-gradient(circle at 8% 6%,#000,transparent 62%);mask:radial-gradient(circle at 8% 6%,#000,transparent 62%);filter:blur(22px);opacity:calc(var(--pi)*.6);transform:translate(calc(var(--mx)*14px),calc(var(--my)*10px)) rotate(calc(var(--mx)*2.5deg + var(--pi)*6deg)) scale(calc(1 + var(--pi)*.08));animation:sway 9s ease-in-out infinite alternate}
+  .prism .rays2{transform-origin:96% 98%;background:conic-gradient(from 280deg at 96% 98%,transparent 0deg,rgba(255,170,120,.45) 6deg,rgba(170,225,255,.4) 12deg,rgba(220,160,255,.35) 17deg,transparent 23deg);-webkit-mask:radial-gradient(circle at 96% 98%,#000,transparent 50%);mask:radial-gradient(circle at 96% 98%,#000,transparent 50%);filter:blur(26px);opacity:calc(var(--pi)*.5);transform:translate(calc(var(--mx)*-10px),calc(var(--my)*-8px)) rotate(calc(var(--mx)*-2deg - var(--pi)*5deg))}
+  @keyframes sway{to{rotate:3deg}}
+  @media (prefers-reduced-motion:reduce){.prism .rays{animation:none}}
+  /* scroll-only prism lens */
+  #lens{position:fixed;inset:0;width:100%;height:100%;z-index:46;pointer-events:none;opacity:0}
+  html.lens-text .h1,html.lens-text .h4{filter:drop-shadow(0 var(--ca) 0 rgba(255,40,140,.35)) drop-shadow(0 calc(var(--ca) * -1) 0 rgba(0,170,255,.35))}
+
+
+  /* footer — Yambo-style: black field, big index links, details column, socials row */
+  .site-foot{margin-top:200px;background:#0b0b0b;color:#fff;min-height:72vh;display:flex;flex-direction:column;justify-content:space-between;padding:32px var(--pad) 20px;text-transform:uppercase}
+  .ft-grid,.ft-bottom{display:grid;grid-template-columns:5fr 5fr 2fr;gap:var(--pad)}
+  .ft-links a{display:flex;align-items:center;width:max-content;font-size:var(--h1);line-height:1.04;letter-spacing:-.03em;transition:transform .45s cubic-bezier(.23,1,.32,1),opacity .3s}
+  .ft-links a::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--pink,#ff4fa8);margin-right:0;transform:scale(0);opacity:0;transition:transform .45s cubic-bezier(.23,1,.32,1),opacity .3s,margin .45s cubic-bezier(.23,1,.32,1)}
+  @media (hover:hover) and (pointer:fine){.ft-links:hover a{opacity:.4}.ft-links a:hover{opacity:1}.ft-links a:hover::before{transform:scale(1);opacity:1;margin-right:16px}}
+  .ft-info p{line-height:1.5}
+  .ft-info button{margin-top:16px;color:rgba(255,255,255,.55);transition:color .25s}.ft-info button:hover{color:#fff}
+  .ft-info a{transition:color .25s}.ft-info a:hover,.ft-soc a:hover,.ft-top a:hover{color:rgba(255,255,255,.55)}
+  .ft-say{justify-self:end;color:rgba(255,255,255,.55)}
+  .ft-bottom{margin-top:120px;align-items:end}
+  .ft-soc{display:flex;gap:28px;flex-wrap:wrap}
+  .ft-soc a,.ft-top a{transition:color .25s}
+  .ft-top{justify-self:end}
+  @media (max-width:760px){.ft-grid,.ft-bottom{grid-template-columns:1fr}.ft-say,.ft-top{justify-self:start}.ft-info{margin-top:40px}}
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="#top" class="logo">Antonia&nbsp;&nbsp;Orel</a>
+  <div class="nav-links"><a href="#work" id="nav-works">Works</a><a href="#lab">Lab</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+  <div class="nav-r"><span>Tel Aviv</span>&nbsp;&nbsp;<span id="clock">—</span></div>
+</nav>
+<div class="preview" id="preview"></div>
+<div class="prism" id="prism" aria-hidden="true"><i class="glow"></i><i class="rays"></i><i class="rays2"></i></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cblur" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur id="cblurG" stdDeviation="0 0"/></filter></svg>
+<div class="mc" id="mc" aria-hidden="true">
+  <div class="mc-body" id="mcbody">
+    <div class="mc-ptr" id="mcptr">
+      <svg class="mc-arrow" viewBox="0 0 32 32"><path d="M5 3.8 27 12.8c1.1.5 1 2.1-.1 2.4l-8.7 2.7-3 8.9c-.4 1.1-1.9 1.2-2.4.1L3.6 5.6C3.1 4.5 4 3.4 5 3.8Z" fill="var(--pink)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+      <svg class="mc-hand" viewBox="0 0 125 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#mcHandShadow)">
+<path d="M45.1975 61.2077C44.9464 59.4483 44.7574 57.1826 44.1864 53.8422C43.6155 50.5018 43.1076 49.692 42.7184 47.9156C42.3291 46.1392 41.7445 44.4323 41.084 42.2021C40.5064 39.9357 40.0711 37.6354 39.7806 35.3147C39.6304 33.3705 40.3436 31.4588 41.7305 30.088C43.58 28.6791 46.0385 28.3584 48.1876 29.2457C49.8367 30.2218 51.156 31.6692 51.9754 33.4016C53.0667 35.7391 53.8939 38.1911 54.4415 40.7121C55.3315 44.1834 55.8502 47.7394 55.9888 51.3203L56.1487 53.4423C56.1487 53.4423 56.7816 48.2875 56.8043 48.1034C57.3694 43.501 57.5566 39.693 58.4657 34.5722C58.5391 33.9739 59.0752 31.8907 59.2408 31.3036C59.6028 29.339 60.9983 27.7235 62.8895 27.0798C65.0518 26.4119 67.3964 26.6998 69.3329 27.871C71.0667 28.9175 72.0733 30.8424 71.9435 32.8634C71.8814 33.3696 71.7926 37.5167 71.7305 38.0229C71.1654 42.6254 70.8037 45.571 70.5042 48.0103C70.3742 49.0688 69.5831 55.5123 69.6735 54.7759C70.5275 48.716 71.7943 42.7216 73.4648 36.8343C74.2411 35.0209 75.7555 33.6258 77.6263 33.0005C79.9179 32.408 82.3489 33.1386 83.9341 34.8962C85.0817 36.5148 85.6328 38.4811 85.4934 40.4603C85.2617 42.3473 84.9848 44.6025 84.787 46.2134C84.2954 50.2175 84.0411 52.2886 83.589 55.9706C83.589 55.9706 83.4195 57.3513 83.4873 56.799C84.0597 55.5612 84.6669 54.4211 85.1481 53.5458C85.6294 52.6705 86.5974 50.8739 87.291 49.7911C87.9877 48.7632 88.7482 47.7799 89.5679 46.8471C90.4334 45.7655 91.6266 44.9939 92.968 44.6484C94.1755 44.3443 95.4545 44.5386 96.5171 45.1875C97.5798 45.8364 98.3368 46.8854 98.6178 48.0985C98.686 49.8085 98.476 51.5183 97.9962 53.1611C97.3732 55.6982 96.522 58.1737 95.4529 60.5574C94.6003 62.555 93.5152 66.0658 92.9839 67.7292C92.4526 69.3925 91.1455 73.9506 90.2985 75.9022C89.116 78.2093 87.6122 80.3369 85.8319 82.2214C83.2935 84.4336 81.1024 87.0152 79.3321 89.8793C78.8029 91.3462 78.4585 92.8733 78.3067 94.4253C78.1238 95.8542 78.1347 97.3013 78.3391 98.7273C76.4328 98.697 74.5352 98.464 72.6781 98.0323C70.9171 97.5357 69.1487 93.6746 68.686 92.4965C68.4628 91.867 67.9029 91.4179 67.24 91.3365C66.5771 91.2551 65.9252 91.5555 65.5563 92.1122C64.283 93.7312 61.6839 96.6356 60.0965 96.6276C56.9676 96.6172 50.6615 95.4691 45.6448 94.8531C45.6448 94.8531 47.0844 90.3581 45.3548 88.4638C43.6252 86.5696 41.9755 84.4049 40.707 82.941L37.4068 78.2377C36.3216 76.4226 35.1233 72.865 32.83 68.3321C31.5017 65.8331 28.8435 62.7503 27.8318 60.3369C26.9746 58.3737 26.9284 56.1513 27.7032 54.1542C28.8208 51.5134 31.7498 50.1402 34.4946 50.9703C36.6106 51.3728 38.5205 52.4993 39.8965 54.1564C40.9977 55.3738 42.0097 56.669 42.9245 58.0321C43.5535 58.997 43.6867 59.4338 44.3852 60.5941C45.0837 61.7543 45.506 62.8807 45.2839 61.265" fill="white"/>
+<path d="M45.1975 61.2077C44.9464 59.4483 44.7574 57.1826 44.1864 53.8422C43.6155 50.5018 43.1076 49.692 42.7184 47.9156C42.3291 46.1392 41.7445 44.4323 41.084 42.2021C40.5064 39.9357 40.0711 37.6354 39.7806 35.3147C39.6304 33.3705 40.3436 31.4588 41.7305 30.088C43.58 28.6791 46.0385 28.3584 48.1876 29.2457C49.8367 30.2218 51.156 31.6692 51.9754 33.4016C53.0667 35.7391 53.8939 38.1911 54.4415 40.7121C55.3315 44.1834 55.8502 47.7394 55.9888 51.3203L56.1487 53.4423C56.1487 53.4423 56.7816 48.2875 56.8043 48.1034C57.3694 43.501 57.5566 39.693 58.4657 34.5722C58.5391 33.9739 59.0752 31.8907 59.2408 31.3036C59.6028 29.339 60.9983 27.7235 62.8895 27.0798C65.0518 26.4119 67.3964 26.6998 69.3329 27.871C71.0667 28.9175 72.0733 30.8424 71.9435 32.8634C71.8814 33.3696 71.7926 37.5167 71.7305 38.0229C71.1654 42.6254 70.8037 45.571 70.5042 48.0103C70.3742 49.0688 69.5831 55.5123 69.6735 54.7759C70.5275 48.716 71.7943 42.7216 73.4648 36.8343C74.2411 35.0209 75.7555 33.6258 77.6263 33.0005C79.9179 32.408 82.3489 33.1386 83.9341 34.8962C85.0817 36.5148 85.6328 38.4811 85.4934 40.4603C85.2617 42.3473 84.9848 44.6025 84.787 46.2134C84.2954 50.2175 84.0411 52.2886 83.589 55.9706C83.589 55.9706 83.4195 57.3513 83.4873 56.799C84.0597 55.5612 84.6669 54.4211 85.1481 53.5458C85.6294 52.6705 86.5974 50.8739 87.291 49.7911C87.9877 48.7632 88.7482 47.7799 89.5679 46.8471C90.4334 45.7655 91.6266 44.9939 92.968 44.6484C94.1755 44.3443 95.4545 44.5386 96.5171 45.1875C97.5798 45.8364 98.3368 46.8854 98.6178 48.0984C98.686 49.8085 98.476 51.5183 97.9962 53.1611C97.3732 55.6982 96.522 58.1737 95.4529 60.5574C94.6003 62.555 93.5152 66.0658 92.9839 67.7292C92.4526 69.3925 91.1455 73.9506 90.2985 75.9022C89.116 78.2093 87.6122 80.3369 85.8319 82.2214C83.2935 84.4336 81.1024 87.0152 79.3321 89.8793C78.8029 91.3462 78.4585 92.8733 78.3067 94.4253C78.1238 95.8542 78.1347 97.3013 78.3391 98.7274C76.4328 98.697 74.5352 98.464 72.6781 98.0323C70.9171 97.5357 69.1487 93.6746 68.686 92.4965C68.4628 91.8671 67.9029 91.4179 67.24 91.3365C66.5771 91.2551 65.9252 91.5555 65.5563 92.1122C64.283 93.7312 61.6839 96.6356 60.0965 96.6276C56.9676 96.6172 50.6614 95.4691 45.6448 94.8531C45.6448 94.8531 47.0844 90.3581 45.3548 88.4638C43.6252 86.5696 41.9755 84.4049 40.707 82.941L37.4068 78.2377C36.3216 76.4226 35.1233 72.865 32.83 68.3321C31.5017 65.8331 28.8435 62.7503 27.8318 60.3369C26.9746 58.3737 26.9284 56.1513 27.7032 54.1542C28.8208 51.5134 31.7498 50.1402 34.4946 50.9703C36.6106 51.3728 38.5205 52.4993 39.8965 54.1564C40.9977 55.3738 42.0097 56.669 42.9245 58.0321C43.5535 58.997 43.6867 59.4338 44.3852 60.5941C45.0837 61.7543 45.506 62.8807 45.2839 61.265" stroke-width="3.47776" stroke-linecap="round" stroke-linejoin="round" stroke="var(--pink)"/>
+<path d="M76.7654 84.5229L78.716 68.6363C78.8328 67.6853 78.1547 66.8196 77.2015 66.7025C76.2483 66.5855 75.3809 67.2615 75.2642 68.2124L73.3135 84.0991C73.1968 85.05 73.8748 85.9158 74.828 86.0328C75.7812 86.1499 76.6486 85.4739 76.7654 84.5229Z" fill="var(--pink)"/>
+<path d="M67.6067 83.3975L69.5123 67.497C69.626 66.548 68.9452 65.686 67.9917 65.5717C67.0382 65.4574 66.173 66.134 66.0592 67.0831L64.1536 82.9835C64.0399 83.9325 64.7207 84.7945 65.6742 84.9088C66.6277 85.0231 67.4929 84.3465 67.6067 83.3975Z" fill="var(--pink)"/>
+<path d="M56.8771 65.9584L55.0226 81.8233C54.9103 82.784 55.5925 83.6532 56.5464 83.7646C57.5003 83.876 58.3646 83.1875 58.4769 82.2268L60.3314 66.3619C60.4437 65.4012 59.7615 64.532 58.8076 64.4206C57.8537 64.3092 56.9894 64.9977 56.8771 65.9584Z" fill="var(--pink)"/>
+</g>
+<defs>
+<filter id="mcHandShadow" x="16.1408" y="20.3507" width="93.5024" height="94.0265" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="4.63702"/>
+<feGaussianBlur stdDeviation="4.63702"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.48 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_501_679"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_501_679" result="shape"/>
+</filter>
+</defs>
+</svg>
+      <svg class="mc-link" viewBox="0 0 125 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#mcLinkShadow)">
+<path d="M42.7348 79.9979C41.6495 78.1828 40.4512 74.6252 38.158 70.0923C36.8297 67.5932 33.4084 62.7349 32.4887 60.3328C31.7943 58.8564 31.7489 57.1569 32.3634 55.6456C33.4508 52.762 36.5123 51.1366 39.51 51.8512C41.803 52.6121 43.822 54.0297 45.3165 55.9279C46.3673 57.193 47.311 58.5434 48.1378 59.965C48.7611 60.976 48.9 61.3668 49.5985 62.527C50.297 63.6873 50.7193 64.8137 50.4972 63.198C50.4576 60.8572 50.38 56.9234 50.0214 53.3754C49.7452 50.6786 49.658 50.2474 49.3487 48.2005C49.0394 46.1537 48.9206 44.4572 48.5992 42.1286C48.3244 39.8457 48.1696 37.5499 48.1356 35.2508C47.9105 32.2878 48.7013 29.3366 50.3777 26.8831C52.1715 25.5681 54.5794 25.4585 56.4852 26.6053C58.3292 28.3516 59.5844 30.6282 60.0769 33.1196C60.9211 36.2151 61.3459 39.4099 61.3399 42.6184C61.5112 47.3113 62.1129 54.206 61.9894 55.5924C62.1985 53.8895 62.3171 50.26 62.8371 48.6887C63.3625 47.0486 64.7008 45.7983 66.3728 45.3854C67.7951 45.1332 69.2566 45.2166 70.641 45.6292C72.0313 46.1027 73.1944 47.0786 73.9023 48.3655C74.6389 51.1815 74.8808 54.104 74.6171 57.0028C75.0508 54.4892 75.791 52.0384 76.8212 49.705C77.7234 48.7158 78.9424 48.0724 80.2682 47.8858C81.8239 47.7944 83.3833 47.9859 84.8706 48.4509C86.0671 49.0212 87.062 49.9417 87.7234 51.0903C88.3984 53.6509 88.6719 56.3007 88.5342 58.9452C88.4551 59.5895 89.0768 57.1898 90.2871 55.7032C91.0051 54.2057 92.4674 53.2051 94.1233 53.0781C95.7791 52.9512 97.3769 53.7172 98.3148 55.0877C99.2526 56.4583 99.3881 58.225 98.6701 59.7225C98.3028 62.7141 98.3198 62.576 98.0711 64.6011C97.8225 66.6262 97.6021 68.4211 97.393 70.124C96.8946 72.7967 96.1967 75.4283 95.3051 77.9967C94.2176 80.2323 92.8309 82.3096 91.1832 84.1713C88.6434 86.3821 86.452 88.9639 84.6835 91.8293C84.1519 93.2955 83.8074 94.8228 83.6581 96.3752C83.4779 97.8043 83.4888 99.2511 83.6905 100.677C81.7843 100.645 79.8868 100.412 78.0295 99.9822C76.2684 99.4857 74.5 95.6245 74.0373 94.4464C73.8141 93.817 73.2542 93.3678 72.5914 93.2864C71.9285 93.205 71.2765 93.5054 70.9077 94.0622C69.6804 95.6868 67.0353 98.5856 65.4478 98.5775C62.319 98.5671 56.0128 97.419 50.9961 96.8031C50.9961 96.8031 52.3897 92.3023 50.7061 90.4138C49.0226 88.5252 47.3269 86.3548 46.0583 84.8909L42.7348 79.9979Z" fill="white"/>
+<path d="M42.7348 79.9979C41.6495 78.1828 40.4512 74.6252 38.158 70.0923C36.8297 67.5932 33.4084 62.7349 32.4887 60.3328C31.7943 58.8564 31.7489 57.1569 32.3634 55.6456C33.4508 52.762 36.5123 51.1366 39.51 51.8512C41.803 52.6121 43.822 54.0297 45.3165 55.9279C46.3673 57.193 47.311 58.5434 48.1378 59.965C48.7611 60.976 48.9 61.3668 49.5985 62.527C50.297 63.6873 50.7193 64.8137 50.4972 63.198C50.4576 60.8572 50.38 56.9234 50.0214 53.3754C49.7452 50.6786 49.658 50.2474 49.3487 48.2005C49.0394 46.1537 48.9206 44.4572 48.5992 42.1286C48.3244 39.8457 48.1696 37.5499 48.1356 35.2508C47.9105 32.2878 48.7013 29.3366 50.3777 26.8831C52.1715 25.5681 54.5794 25.4585 56.4852 26.6053C58.3292 28.3516 59.5844 30.6282 60.0769 33.1196C60.9211 36.2151 61.3459 39.4099 61.3399 42.6184C61.5112 47.3113 62.1129 54.206 61.9894 55.5924C62.1985 53.8895 62.3171 50.26 62.8371 48.6887C63.3625 47.0486 64.7008 45.7982 66.3728 45.3854C67.7951 45.1332 69.2566 45.2166 70.641 45.6292C72.0313 46.1027 73.1944 47.0786 73.9023 48.3655C74.6389 51.1815 74.8808 54.104 74.6171 57.0028C75.0508 54.4892 75.791 52.0384 76.8212 49.705C77.7234 48.7158 78.9424 48.0724 80.2682 47.8858C81.8239 47.7944 83.3833 47.9859 84.8706 48.4509C86.0671 49.0212 87.062 49.9417 87.7234 51.0903C88.3984 53.6509 88.6719 56.3007 88.5342 58.9452C88.4551 59.5895 89.0768 57.1898 90.2871 55.7032C91.0051 54.2057 92.4674 53.2051 94.1233 53.0781C95.7791 52.9512 97.3769 53.7172 98.3148 55.0877C99.2526 56.4583 99.3881 58.225 98.6701 59.7225C98.3028 62.7141 98.3198 62.576 98.0711 64.6011C97.8225 66.6262 97.6021 68.4211 97.393 70.124C96.8946 72.7967 96.1967 75.4283 95.3051 77.9967C94.2176 80.2323 92.8309 82.3096 91.1832 84.1713C88.6434 86.3821 86.452 88.9639 84.6835 91.8293C84.1519 93.2955 83.8074 94.8228 83.6581 96.3752C83.4779 97.8043 83.4888 99.2511 83.6905 100.677C81.7843 100.645 79.8868 100.412 78.0295 99.9822C76.2684 99.4857 74.5 95.6245 74.0374 94.4464C73.8141 93.817 73.2542 93.3678 72.5914 93.2864C71.9285 93.205 71.2765 93.5054 70.9077 94.0622C69.6804 95.6868 67.0353 98.5856 65.4478 98.5775C62.319 98.5671 56.0128 97.419 50.9961 96.8031C50.9961 96.8031 52.3897 92.3023 50.7061 90.4138C49.0226 88.5252 47.3269 86.3548 46.0583 84.8909L42.7348 79.9979Z" stroke-width="3.47776" stroke-linecap="round" stroke-linejoin="round" stroke="var(--pink)"/>
+<path d="M81.4551 87.3025L83.4057 71.4158C83.5225 70.4649 82.8444 69.5991 81.8912 69.4821C80.938 69.365 80.0706 70.041 79.9539 70.992L78.0032 86.8786C77.8865 87.8296 78.5645 88.6953 79.5177 88.8124C80.4709 88.9294 81.3383 88.2534 81.4551 87.3025Z" fill="var(--pink)"/>
+<path d="M72.343 86.1777L74.2026 70.2716C74.3136 69.3223 73.6303 68.4622 72.6764 68.3507C71.7226 68.2391 70.8593 68.9182 70.7484 69.8676L68.8888 85.7737C68.7778 86.723 69.4611 87.5831 70.4149 87.6946C71.3688 87.8062 72.232 87.1271 72.343 86.1777Z" fill="var(--pink)"/>
+<path d="M61.5412 68.754L59.6857 84.6273C59.5736 85.5857 60.2561 86.453 61.2099 86.5644C62.1638 86.6759 63.0279 85.9893 63.1399 85.0309L64.9955 69.1576C65.1075 68.1992 64.4251 67.3319 63.4712 67.2204C62.5174 67.109 61.6533 67.7956 61.5412 68.754Z" fill="var(--pink)"/>
+</g>
+<defs>
+<filter id="mcLinkShadow" x="20.9203" y="19.4394" width="89.2197" height="96.8878" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="4.63702"/>
+<feGaussianBlur stdDeviation="4.63702"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.48 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_501_664"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_501_664" result="shape"/>
+</filter>
+</defs>
+</svg>
+    </div>
+    <div class="mc-tag" id="mctag"><span class="mc-txt" id="mctxt">Let’s talk</span></div>
+  </div>
+</div>
+
+<main id="top">
+
+  <!-- HERO: placeholder, something special is coming here -->
+  <section class="hero">
+    <div class="hero-slot"><span class="mute">( Hero — coming soon )</span></div>
+  </section>
+
+  <section class="works" id="work">
+    <div class="works-head reveal">
+      <h2 class="h1" id="works-title">Works</h2>
+      <div class="controls">
+        <div class="grp" id="filters">
+          <button class="on" data-filter="all">All</button>
+          <button data-filter="web">Web</button>
+          <button data-filter="brand">Brand</button>
+          <button data-filter="lab">3D Lab</button>
+          <button data-filter="art">Illustration</button>
+          <button data-filter="event">Events</button>
+        </div>
+        <div class="grp">
+          <button class="on" data-view="grid">Grid</button>
+          <button data-view="index">Index</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section class="lab" id="lab">
+    <div class="lab-head reveal">
+      <h2 class="h2">The Lab</h2>
+      <span class="up mute">( Experiments &amp; renders )</span>
+    </div>
+  </section>
+  <div class="lab-track" id="labtrack" style="padding-left:var(--pad)"></div>
+
+  <section class="about" id="about">
+    <div class="about-grid">
+      <span class="up mute reveal">About</span>
+      <div>
+        <p class="h2 reveal">Graphic artist specializing in 3D design — product visuals, brand worlds and immersive digital experiences.</p>
+        <div class="about-cols reveal">
+          <p>Hi, I’m Toni. I’ve had the privilege of collaborating with global companies like Wix, Fiverr and Port — each project adding to a body of work that spans product visualization, brand identity and immersive digital experiences.</p>
+          <p>I blend technical expertise with artistic sensibility, and I believe in the power of 3D and AI tools to elevate brands and forge real connections. I stay on top of new tech and trends to tell stories that resonate and leave a lasting impression.</p>
+        </div>
+        <div class="rows reveal">
+          <div class="rowi"><span class="mute">Services</span><span>3D Design, Product Visuals, Brand Identity, Web Design, Motion, AI Workflows</span></div>
+          <div class="rowi"><span class="mute">Clients</span><span>Wix, Wix Studio, Port, Fiverr, Arato AI, Bump, Doorloop</span></div>
+          <div class="rowi"><span class="mute">Based</span><span>Tel Aviv, Israel</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot" id="contact">
+    <div class="ft-grid">
+      <div class="ft-links">
+        <a href="#work">Work</a><a href="#lab">Lab</a><a href="#about">About</a>
+        <!-- TODO: replace with your real email -->
+        <a href="mailto:hello@yourdomain.com">Contact</a>
+      </div>
+      <div class="ft-info">
+        <p>Antonia Orel<br>3D Graphic Artist<br>Tel Aviv, Israel<br><a href="mailto:hello@yourdomain.com" class="u">hello@yourdomain.com</a></p>
+        <button id="copy" class="u">Copy mail</button>
+      </div>
+      <div class="ft-say">Press / to say hi</div>
+    </div>
+    <div class="ft-bottom">
+      <span>© <span id="yr"></span></span>
+      <div class="ft-soc">
+        <a href="https://www.instagram.com/johnnyorel" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.linkedin.com/in/johnny-orel" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.cosmos.so/httpjohnny" target="_blank" rel="noopener">Cosmos</a>
+      </div>
+      <span class="ft-top"><a href="#top">Back to top ↑</a></span>
+    </div>
+  </footer>
+</main>
+
+<div class="case" id="case" role="dialog" aria-modal="true"><div class="cs" id="cs"></div></div>
+
+<script>
+/* ============ EDIT YOUR PROJECTS HERE ============
+   cat: web | brand | lab | art | event
+   imgs: first image = cover, the rest = gallery on the project page (.jpg/.png/.gif/.mp4)
+   desc: paragraphs on the project page (the first one is shown large). link: optional.
+   Images load from framerusercontent.com — download them into an /img folder
+   and change the paths before you close your Framer site.
+================================================== */
+const PROJECTS = [
+ {
+  "title": "Arato AI Re-Branding",
+  "tag": "Rebrand",
+  "cat": "brand",
+  "year": "2026",
+  "client": "Arato AI",
+  "services": "Branding, Social, Website",
+  "desc": [
+   "Led an extensive research, branding and digital design process for Arato AI, from initial research and strategic thinking through to a fully designed website.",
+   "Deep research into the AI landscape, competitor analysis and product positioning shaped a distinctive brand presence in a crowded market.",
+   "I developed the visual direction and creative language, the site's structure, content hierarchy, UX/UI, visual storytelling and art direction — communicating complex technology through custom visuals, diagrams, motion concepts and a consistent design system."
+  ],
+  "link": "https://arato.ai",
+  "imgs": [
+   "https://framerusercontent.com/images/cn3OqVOvZkU1AULMuypmcnBxo.png",
+   "https://framerusercontent.com/images/hVEnGpRvMuo2bTA9nm0WnMps6pY.png",
+   "https://framerusercontent.com/images/89HomAnToCH6YSzttJbf7CG4.png",
+   "https://framerusercontent.com/images/Iv7oB37q10XnscWv7mGuPCfY1M.png",
+   "https://framerusercontent.com/images/4OGWTH8fi7VKb03FVbpn85VNFI.png",
+   "https://framerusercontent.com/images/JB7j6NEKYoA5ZSicW4zQvIDI8.png",
+   "https://framerusercontent.com/images/15Bv4HfqLGsgg88tjVpJkb85cY.png",
+   "https://framerusercontent.com/images/2tD3xkRnF76gnsvo5mBTCwUfGs.png",
+   "https://framerusercontent.com/images/ZMbMFEmIHszWzpesXNJU09xh37g.png",
+   "https://framerusercontent.com/images/34Ipxm22ooJmcrbyGZb2LG8vaZE.png"
+  ]
+ },
+ {
+  "title": "Moving Day",
+  "tag": "Creative",
+  "cat": "lab",
+  "year": "2025",
+  "client": "Port",
+  "services": "Branding, Creative, 3D Modeling",
+  "desc": [
+   "Moving day creative for Port."
+  ],
+  "imgs": [
+   "https://framerusercontent.com/images/DBmpKfvuzTPlUuLhoStzCamMhYM.jpg",
+   "https://framerusercontent.com/images/W9gXJnLRDxCK2VRVqkzTe5qMaQ.jpg",
+   "https://framerusercontent.com/images/V2J0lfxveiQGUjjDR76c1roM1E.jpg",
+   "https://framerusercontent.com/images/jJFq74TnCaJf7FkLmTOLeUDTBEY.jpg"
+  ],
+  "link": ""
+ },
+ {
+  "title": "Scarlet Studio",
+  "tag": "Lab Creation",
+  "cat": "lab",
+  "year": "2024",
+  "client": "Lab",
+  "services": "AI Art, Typography",
+  "desc": [],
+  "imgs": [
+   "https://framerusercontent.com/images/Ys37XzMrNW92Gxi8XuZRjEwvllo.png",
+   "https://framerusercontent.com/images/HXS5VS3UpbxtBBwtzGdCvBHAFs.png",
+   "https://framerusercontent.com/images/cnTM0DIwA7RFCOJIqQOOcIUUmpw.png",
+   "https://framerusercontent.com/images/rEV32IknJHGDOF32Yujs3260vBM.png"
+  ],
+  "link": ""
+ },
+ {
+  "title": "Port Re-Design",
+  "tag": "Redesign",
+  "cat": "web",
+  "year": "",
+  "client": "Port",
+  "services": "Web Design",
+  "desc": [],
+  "imgs": [
+   "https://framerusercontent.com/images/fs8Jf0edIs4gDZ1kEISuPPZTnQ.png",
+   "https://framerusercontent.com/images/pxUDxMeLX3fyORIl39OwtaqTXTo.png",
+   "https://framerusercontent.com/images/qD6cWCL7nwtB4VevpIm99IBSyE.png",
+   "https://framerusercontent.com/images/c1n7JzBqs3qjM8X1fMDY1F8Wg.png",
+   "https://framerusercontent.com/images/nVVT7yHpdPNqwSpoOJF3TmbUo.png",
+   "https://framerusercontent.com/images/k7KaC3cCVmksqxpiRbRHH4VHGy4.png",
+   "https://framerusercontent.com/images/MNCJfPni1SxD1HblPfWG9wjBg.png"
+  ],
+  "link": ""
+ },
+ {
+  "title": "Dev Ideas",
+  "tag": "Done in Wix",
+  "cat": "web",
+  "year": "2024",
+  "client": "Wix Studio",
+  "services": "Art & Design Direction, Blog Cover Design",
+  "desc": [
+   "Blog cover art for Wix Studio on how its dev capabilities help agencies serve clients more efficiently — and scale faster."
+  ],
+  "imgs": [
+   "https://framerusercontent.com/images/5kpuJ6jXCoRHYjBuxzgEm7lfsPI.png",
+   "https://framerusercontent.com/images/yqFkDR0SnmrADhJRCT3Hqc1Tn2U.gif",
+   "https://framerusercontent.com/images/KgIRIQnmR7XL3xlqmK8Ml88Ri4.png"
+  ],
+  "link": "https://www.wix.com/studio/blog/wix-studio-developer-workflows"
+ },
+ {
+  "title": "Into the Future — Diesel",
+  "tag": "Lab Creation",
+  "cat": "lab",
+  "year": "2024",
+  "client": "Lab · Diesel (fan-made)",
+  "services": "3D, Campaign Concept",
+  "desc": [
+   "A fan-made Diesel campaign built on the brand's bold, boundary-pushing spirit: reflective silver metallic hands present Diesel's iconic silver bag against an electric blue-to-pink gradient — futuristic, edgy and sophisticated."
+  ],
+  "imgs": [
+   "https://framerusercontent.com/images/yQO1bwlE8pM88WpthcptoiYsG4.png",
+   "https://framerusercontent.com/images/zh0OR1euJUWwmWoQDCEW5KP4Ziw.png",
+   "https://framerusercontent.com/images/83TtSzlrhRUsdYSZSVJWISnHg4.png",
+   "https://framerusercontent.com/images/ERVHSISknkyggW9y3xrvJUKmZU.png"
+  ],
+  "link": ""
+ },
+ {
+  "title": "A.I. Website Builder",
+  "tag": "Done in Wix",
+  "cat": "web",
+  "year": "2023",
+  "client": "Wix",
+  "services": "Branding, Art Direction, Illustration, 3D Modeling & Rendering",
+  "desc": [
+   "AI generators kind of look like a printer printing something — so I represented the AI Website Builder as one. You load it with paper (the structural design), and it prints the full image (the full website). A very smart printer. Did I just come up with a startup idea?"
+  ],
+  "imgs": [
+   "https://framerusercontent.com/images/ze5gQU5BqowaQ369LSryA31bmJA.png",
+   "https://framerusercontent.com/images/D1nUMxDTlqiQR1KJj4n8G4mqQbE.png",
+   "https://framerusercontent.com/images/FTmMaCGra3JIgCnQAmB7LHjAUM.png",
+   "https://framerusercontent.com/images/ezaJ7DWPCvNYsuTFz5fqWGJZw.png"
+  ],
+  "link": "https://www.wix.com/blog/best-ai-website-builder"
+ },
+ {
+  "title": "Fermented — 3 Features",
+  "tag": "Website",
+  "cat": "web",
+  "year": "2024",
+  "client": "Wix Studio",
+  "services": "Branding, Art Direction, Motion, Web Design",
+  "desc": [],
+  "imgs": [
+   "https://framerusercontent.com/images/GQ9OQBn3ZTq6jCo5BVFI3ep3tK0.png",
+   "https://framerusercontent.com/images/WOFsnrnhSF9kxjEvAqj3HdRPduk.png",
+   "https://framerusercontent.com/images/VuxVwfLrlGqLYOFUoopBLnnTbQ.png",
+   "https://framerusercontent.com/images/Y40dbgv6zLdbdPspqAbqyY9qGs4.png",
+   "https://framerusercontent.com/images/1vTYIaZhao3YmfLn9Hswj0STlI.png"
+  ],
+  "link": "https://www.instagram.com/reel/CzJYsWPIo-h/"
+ },
+ {
+  "title": "Fiverr Music Workshop",
+  "tag": "Done in Fiverr",
+  "cat": "event",
+  "year": "2023",
+  "client": "Fiverr",
+  "services": "Branding, Art Direction, Illustration, 3D Modeling & Rendering",
+  "desc": [],
+  "imgs": [
+   "https://framerusercontent.com/images/xHNP3DltNf267sZBeXkrHLJWn74.png",
+   "https://framerusercontent.com/images/TKIGJjPd8edkSXokOa5u0ITwSw.png",
+   "https://framerusercontent.com/images/IJALlathxzPMojqogJveMGIYuk4.png",
+   "https://framerusercontent.com/images/zyhegGMXKqBe39b0VumPW9OqAGA.png"
+  ],
+  "link": ""
+ },
+ {
+  "title": "Port AI Hackathon",
+  "tag": "Done in Port.io",
+  "cat": "event",
+  "year": "2025",
+  "client": "Port",
+  "services": "Branding, Creative, AI Art",
+  "desc": [
+   "Visual identity for Port's AI Hackathon event."
+  ],
+  "imgs": [
+   "https://framerusercontent.com/images/5cLfKVe0LtQkRFZVUL3S4gmz6es.jpg",
+   "https://framerusercontent.com/images/tbulkM4qkPcrIlZ4u9fLTz4lE.jpg",
+   "https://framerusercontent.com/images/FxIVqOZzcfKwopnEupHvvbncWQ.jpg",
+   "https://framerusercontent.com/images/i6Cf9VcKhpKn62BxBvng3vE9s.jpg",
+   "https://framerusercontent.com/images/i5ejT04yKKug3oi86hjawcTIg7k.jpg"
+  ],
+  "link": ""
+ },
+ {
+  "title": "2024 Web Design Trends",
+  "tag": "Done in Wix",
+  "cat": "web",
+  "year": "2024",
+  "client": "Wix Studio",
+  "services": "Art Direction, Motion, Web Design",
+  "desc": [
+   "Closing 2023 and welcoming the trends of the year ahead — a huge team effort to create a massive body of design imagery. These are all the designs I created for the project."
+  ],
+  "imgs": [
+   "https://framerusercontent.com/images/2GmP4e2mGwCAIFuYXw1fbTlmL0.png",
+   "https://framerusercontent.com/images/AGIS2emc1wKYMB97oaasnxRnhw.png",
+   "https://framerusercontent.com/images/rpiGW0NUWzVzbsamTC8kB9zV0s.png",
+   "https://framerusercontent.com/images/kVl5FLsnCNGWs0yU30lMWqQOBI.png"
+  ],
+  "link": ""
+ },
+ {
+  "title": "Defying Gravity Event",
+  "tag": "Done in Port.io",
+  "cat": "event",
+  "year": "2025",
+  "client": "Port",
+  "services": "Branding, Creative, 3D Modeling",
+  "desc": [],
+  "imgs": [
+   "https://framerusercontent.com/images/5H44F8iA0vtNf35xBZWsjESUk.jpg",
+   "https://framerusercontent.com/images/bynbkXHM92A9XYN45U7kVTNOJ0Q.jpg",
+   "https://framerusercontent.com/images/dBboshYllaWrL4ATceI90dae0.jpg",
+   "https://framerusercontent.com/images/umzta0IL74OKM8Ui0EXb18Ci8rc.jpg"
+  ],
+  "link": ""
+ },
+ {
+  "title": "Valentine's Day Website",
+  "tag": "Branding, Web",
+  "cat": "brand",
+  "year": "2023",
+  "client": "Wix",
+  "services": "Social, Art Direction, Motion, Web Design",
+  "desc": [],
+  "imgs": [
+   "https://framerusercontent.com/images/oKdSlreQwAbnL7SO6P2d3pcqGxM.png",
+   "https://framerusercontent.com/images/kbloXRhnBNl6lO2EYhGrueaOM.png",
+   "https://framerusercontent.com/images/C0eAFyUiKLetdVtkRRbu1GDMSzQ.png",
+   "https://framerusercontent.com/images/NNyeqNQhjJqFNu6RkLBw5p4lQ.gif"
+  ],
+  "link": ""
+ },
+ {
+  "title": "On Trend",
+  "tag": "Done in Wix",
+  "cat": "web",
+  "year": "2024",
+  "client": "Wix",
+  "services": "Branding, Art Direction, Motion, Web Design",
+  "desc": [],
+  "imgs": [
+   "https://framerusercontent.com/images/0AtSC1GMQ2CPcR3DiN6TtWD0Q80.png",
+   "https://framerusercontent.com/images/cJFywczPJGXQvnEvvZMhZCgk78.png",
+   "https://framerusercontent.com/images/dyaab0SyMlx9LOiHGs0tkRjiE.png",
+   "https://framerusercontent.com/images/jvgSrEZkqMVgIWfjJHEOakA3o.png"
+  ],
+  "link": ""
+ },
+ {
+  "title": "Dope Interactions",
+  "tag": "Brand Identity",
+  "cat": "brand",
+  "year": "2024",
+  "client": "Wix Studio",
+  "services": "Art Direction, Motion, Wix Studio Feature",
+  "desc": [],
+  "imgs": [
+   "https://framerusercontent.com/images/rPcgrm7EEhjFXWTKWm1wwou9A.png",
+   "https://framerusercontent.com/images/M56cprjsWc3tqbRbBBZLPZQdD3Q.gif",
+   "https://framerusercontent.com/images/8azQCm8AaqgWj2m7LuywvNaEhw.png"
+  ],
+  "link": "https://www.instagram.com/reel/C4dT4rOtUJN/"
+ },
+ {
+  "title": "PassOver",
+  "tag": "Website",
+  "cat": "web",
+  "year": "2024",
+  "client": "Personal",
+  "services": "Branding, Art Direction, Motion, Web Design",
+  "desc": [],
+  "imgs": [
+   "https://framerusercontent.com/images/gc2KTT1X5yYzYGDZ2dytzpIjKM.png",
+   "https://framerusercontent.com/images/GfWHRUZ9Wp7fXqPy4VTiJAHPhVU.png",
+   "https://framerusercontent.com/images/LaOGTyBZLjrBrwqnIU1u06rQE.png",
+   "https://framerusercontent.com/images/JFATkuNrfGBTQDRRPcndy35AKw.png"
+  ],
+  "link": ""
+ },
+ {
+  "title": "Bloom",
+  "tag": "Lab Creation",
+  "cat": "lab",
+  "year": "2024",
+  "client": "Lab",
+  "services": "AI Art, Typography",
+  "desc": [
+   "BLOOM is an AI-generated art experiment: otherworldly portraits where each figure is adorned with surreal floral elements — symbols of growth, transformation and ideas blossoming in the digital age.",
+   "Vibrant colour and texture meet an ethereal typographic layer, setting organic forms against digital precision to show how technology can lift traditional aesthetics into something new."
+  ],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/zqxe3dfNEqonwkXofC6B8qBhJ1E.png",
+   "https://framerusercontent.com/images/ci95JGt5HOzUVbfwyTYnuZYSB7g.png",
+   "https://framerusercontent.com/images/7ZmebDPgYnfBTr1Z8mgtZ4NBGcY.png",
+   "https://framerusercontent.com/images/fK9iGP78oAAWlQnZtX1GoePjTg.png"
+  ]
+ },
+ {
+  "title": "Aether",
+  "tag": "Lab Creation",
+  "cat": "lab",
+  "year": "2024",
+  "client": "Lab",
+  "services": "3D, Art Direction",
+  "desc": [],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/XdfxAGD8oPueyCnGi01nsdb0.png",
+   "https://framerusercontent.com/images/Kn8m176Ahqkso86SD6Eu3CDrQ.png",
+   "https://framerusercontent.com/images/CMFVEvHoTnZxex5pa2aVP5Xvts.png",
+   "https://framerusercontent.com/images/3sxnQVFnT3s5T0m3Ir8ywKo1dtQ.png",
+   "https://framerusercontent.com/images/IZGMlFhEJ34tXrl6jKGe4s5OcdU.png"
+  ]
+ },
+ {
+  "title": "The Spectacle",
+  "tag": "Lab",
+  "cat": "lab",
+  "year": "",
+  "client": "Lab",
+  "services": "3D, Motion",
+  "desc": [
+   "“The Spectacle” is an avant-garde performance piece in water and flowers — water cascades with a rhythm that echoes nature’s pulse while flowers bloom and float, fleeting yet powerful moments of life.",
+   "It draws the audience into a dreamlike state where reality and imagination blur: art turning the ordinary into the extraordinary."
+  ],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/46Ruv7xjSITH8QPUj7r4UQtYQo.png",
+   "https://framerusercontent.com/images/3q9JBJL4MG1r2l1Vmu0OZoSeSmk.gif",
+   "https://framerusercontent.com/images/ZhMqckVeR9aka0czKkAKHRcQj4.png",
+   "https://framerusercontent.com/images/lEM4WGa9GxOYauzNSmcBmnHSRM.png"
+  ]
+ },
+ {
+  "title": "Illustrations",
+  "tag": "Lab Creation",
+  "cat": "art",
+  "year": "2024",
+  "client": "Lab",
+  "services": "Illustration",
+  "desc": [],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/ECUBfMRBd8Be79oEvs6xCAcmK0.png",
+   "https://framerusercontent.com/images/0h1hFoRLeAXdPxdXRFKc4Bnvk.png"
+  ]
+ },
+ {
+  "title": "Company Summer Party",
+  "tag": "Lab Creation",
+  "cat": "event",
+  "year": "",
+  "client": "Lab",
+  "services": "Creative, 3D",
+  "desc": [
+   "Lab creation for a company summer party."
+  ],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/T0NqJkI0tDqsIFdrHQrBZJoHml4.png",
+   "https://framerusercontent.com/images/IiS7i4lr1pw4IgHDwArEHjEA.png",
+   "https://framerusercontent.com/images/Z1crPClvsK814Rbm1hZnPPibIc.png",
+   "https://framerusercontent.com/images/Bm5a01aXUWtcHMlREJqrMzpHE.png"
+  ]
+ },
+ {
+  "title": "Port Survey Design",
+  "tag": "Done in Port.io",
+  "cat": "web",
+  "year": "2025",
+  "client": "Port",
+  "services": "Branding, Creative, Illustration, LP Design",
+  "desc": [],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/d9wgT7pVSPmCe0Flh6z7MPamryM.jpg",
+   "https://framerusercontent.com/images/Kw0uA1SwXopI7SSZv4aCdpbVu4.jpg",
+   "https://framerusercontent.com/images/NlLZx7i0eOfNiPv7W30pc4lC4.jpg",
+   "https://framerusercontent.com/images/fI16whsktYOibb7oqC09SbYTc8.jpg"
+  ]
+ },
+ {
+  "title": "Port Blog Covers",
+  "tag": "Done in Port.io",
+  "cat": "brand",
+  "year": "2025",
+  "client": "Port",
+  "services": "Branding, Creative, Marketing",
+  "desc": [],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/RjBZK2TdTaNSbeaFgzkS32SMDU.jpg",
+   "https://framerusercontent.com/images/KOj5Z8mRWxcC6oo1xZwgDxsG8.jpg",
+   "https://framerusercontent.com/images/OBtdHTjpHPJle5YEniKhpKrcg0Q.jpg",
+   "https://framerusercontent.com/images/dNWhUQMrDhnNZud6ZOcgbJFeqwQ.jpg"
+  ]
+ },
+ {
+  "title": "10 Best",
+  "tag": "Design System",
+  "cat": "brand",
+  "year": "2024",
+  "client": "10best",
+  "services": "Branding, Art & Design Direction, Motion, Web Design",
+  "desc": [],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/pEx7nJFFohn9skWkDeqtb5JLko.png",
+   "https://framerusercontent.com/images/P2x99FCyy7455hdI5gwPmalce5M.png",
+   "https://framerusercontent.com/images/mFo35tWFWhx543Ibi3tt4TFO9c.png",
+   "https://framerusercontent.com/images/iKkpWjDH1smjPCFjhk9gLHcw.png"
+  ]
+ },
+ {
+  "title": "Bump",
+  "tag": "Brand Identity, Print",
+  "cat": "brand",
+  "year": "2024",
+  "client": "Bump",
+  "services": "Branding, Art & Design Direction, Motion, Web Design",
+  "desc": [
+   "A branding project for a creative content studio."
+  ],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/kd6n8IHntZ3kgswczhPJzQGjsws.png",
+   "https://framerusercontent.com/images/jZ6Qoa18vmeHApMUWLPoGFnd0pI.png",
+   "https://framerusercontent.com/images/FvXx1TphVlRLdYuhxes4z6pwgU.png"
+  ]
+ },
+ {
+  "title": "Wix T-Shirt Design",
+  "tag": "Merch",
+  "cat": "brand",
+  "year": "2024",
+  "client": "Wix.com",
+  "services": "3D, VR Sculpting, Rendering",
+  "desc": [
+   "Part of a large project creating merchandise for company employees: a design built around Wix Daily Merch products, VR-sculpted and rendered in Cinema 4D with Redshift."
+  ],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/QPHo86xb59J9wRpX9cwaViSOM.png",
+   "https://framerusercontent.com/images/aKMgldsbaXgZwDSxzitxn5oMuO0.png",
+   "https://framerusercontent.com/images/FbdOydtKHaly0QpISA7hkJufO0.png",
+   "https://framerusercontent.com/images/lxly2vcDdrQuI55A8GeBBaprNCw.png"
+  ]
+ },
+ {
+  "title": "2023 Wix Design Predictions",
+  "tag": "Done in Wix",
+  "cat": "brand",
+  "year": "2023",
+  "client": "Wix",
+  "services": "Art Direction, 3D, Social",
+  "desc": [
+   "An end-of-2022 brief predicting design inspirations for 2023, led by our marketing manager. These are two of a series of four images I created, animated for social.",
+   "The ask was outstanding, bold imagery around the ‘Prediction’ theme. I created the visual language and handed it on to the other designers and motion designers on the team."
+  ],
+  "link": "https://www.instagram.com/reel/CmWnMYLvPUo/",
+  "imgs": [
+   "https://framerusercontent.com/images/HePxs2ono79xYuzRe52yj0Sdq9c.png",
+   "https://framerusercontent.com/images/43HCuXjm2AdHJyXeyNUHc9qKLc.png",
+   "https://framerusercontent.com/images/LRBskrGTsUdShTu1vDTGo2rxp90.png"
+  ]
+ },
+ {
+  "title": "Hackathon Icon Assets",
+  "tag": "Design System",
+  "cat": "brand",
+  "year": "2023",
+  "client": "Wix.com",
+  "services": "3D Modeling, 3D Rendering",
+  "desc": [],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/RVqOOhSXkVoC3QqMvQGFZOsOeU.png",
+   "https://framerusercontent.com/images/ku8QsGt1sEYWpo7Wcmx5BhAZi9Y.png",
+   "https://framerusercontent.com/images/zc0DN3MK4HPQYfRkMBPl20PSg.png",
+   "https://framerusercontent.com/images/1AFqvShSrvD5EDwaUtoX32scSU4.png"
+  ]
+ },
+ {
+  "title": "NFT Portfolio",
+  "tag": "Done in Wix",
+  "cat": "web",
+  "year": "2022",
+  "client": "Wix",
+  "services": "3D Characters, Art Direction, Blog Design",
+  "desc": [
+   "Design for the Wix blog article ‘NFT Portfolio’ — about sites built to showcase NFTs and how to design them.",
+   "I created a series of 3D characters representing the main subjects of the NFT world at the time: minimal, clean and timeless, with cute, punchy renders that read at first glance."
+  ],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/Z5O9yXu7hsAcCMJ3mmkjOwnCCQ.png",
+   "https://framerusercontent.com/images/iaH2VhwmGqBESmiLbctwx4Gks.png",
+   "https://framerusercontent.com/images/qpRtgUmxaP4cI3Ao16cnYdx23M.png",
+   "https://framerusercontent.com/images/JHhNN8JMfZdHX6uKN36qdRPBfbc.png"
+  ]
+ },
+ {
+  "title": "Famous YouTubers Blog",
+  "tag": "Illustration, Blog Cover",
+  "cat": "art",
+  "year": "2022",
+  "client": "Wix",
+  "services": "Illustration, Art Direction",
+  "desc": [
+   "A blog cover for the Portuguese audience about YouTubers creating content for a website design platform.",
+   "Where the English version was ‘in-your-face’ YouTube, I went illustrative and playful — a poster-like piece exploring the dissonance between digital and real-life print, something I love to explore in my work."
+  ],
+  "link": "https://pt.wix.com/blog",
+  "imgs": [
+   "https://framerusercontent.com/images/OZq0qtNjCiTN0Kbv4VjNcbGAc.png",
+   "https://framerusercontent.com/images/3xeLgsMv1HqOC4TpprbfLjQsw.png",
+   "https://framerusercontent.com/images/cnrtxNnFcA13Di0yDg9CDAq5o.png",
+   "https://framerusercontent.com/images/CTVLr8IBBsQchGgfiE86igJx3Q.png"
+  ]
+ },
+ {
+  "title": "Social Style Guide",
+  "tag": "Illustration",
+  "cat": "art",
+  "year": "2023",
+  "client": "Wix",
+  "services": "3D, 2D, Art Direction",
+  "desc": [
+   "A self-explanatory image for social media size guides — turning a typically boring topic into something fun with a mix of 3D and 2D graphics."
+  ],
+  "link": "https://pt.wix.com/blog/2018/07/guia-tamanhos-imagens-redes-sociais/",
+  "imgs": [
+   "https://framerusercontent.com/images/1kTNbv302fyr6VzGQ1ES3oCS9J8.png",
+   "https://framerusercontent.com/images/bB7jSoUU3jZ8vRIv5rXI5HvgF4g.png"
+  ]
+ },
+ {
+  "title": "eCommerce Design Tips",
+  "tag": "Done in Wix Studio",
+  "cat": "art",
+  "year": "2024",
+  "client": "Wix Studio",
+  "services": "Art Direction, Blog Cover",
+  "desc": [
+   "‘5 eCommerce design tips that will get clients ready for the holidays’ — condensing a broad topic into one simple idea.",
+   "The answer was a switch, flipping between design and eCommerce, using the Wix Studio Editor’s own brush and cart icons so users would get it instantly."
+  ],
+  "link": "https://www.wix.com/studio/blog/ecomm-design-tips",
+  "imgs": [
+   "https://framerusercontent.com/images/DFmVQk490JDTr4yHkAuF6mI2Ck.png",
+   "https://framerusercontent.com/images/gNavXfd4wl6oqNHj86foUDgyJg.png",
+   "https://framerusercontent.com/images/hauLBZ2NoaifZixv8XWoZHDB88.png"
+  ]
+ },
+ {
+  "title": "How to Charge More",
+  "tag": "Done in Wix Studio",
+  "cat": "art",
+  "year": "2024",
+  "client": "Wix Studio",
+  "services": "UI, Art Direction, Blog Cover",
+  "desc": [
+   "For ‘A step-by-step guide to raising your prices without compromising your hard-won clients’ — a payment-app interface, Venmo- or Bit-style, as a simple, creative answer to the topic."
+  ],
+  "link": "https://www.wix.com/studio/blog/how-to-charge-more-for-your-services",
+  "imgs": [
+   "https://framerusercontent.com/images/bbGdAfw0BR3LLdG3kKt5LFMFuM.png"
+  ]
+ },
+ {
+  "title": "Posters",
+  "tag": "Art & Illustration",
+  "cat": "art",
+  "year": "2023",
+  "client": "Personal",
+  "services": "Illustration, Print",
+  "desc": [],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/D0FsqjnBHtkcNQpATxewyeYH5A.png",
+   "https://framerusercontent.com/images/LLOZe0vmw9q1TETC8nc61VrDNk.png",
+   "https://framerusercontent.com/images/gtTWJJnYmPmI9Si7616U25QvF4.png",
+   "https://framerusercontent.com/images/st7pV92GrlqfTNqnJaTHZoN9fSE.png"
+  ]
+ },
+ {
+  "title": "Website Design A.I.",
+  "tag": "Art & Design Direction",
+  "cat": "web",
+  "year": "2023",
+  "client": "Sync",
+  "services": "Branding, Art Direction, Web Design",
+  "desc": [],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/yfK2HaMMudWHQ58qTIi6XvZoEU.png",
+   "https://framerusercontent.com/images/aaUWHuc7S8JN1CjwGLXxvTGxcQU.png",
+   "https://framerusercontent.com/images/KxC2DxMbBU1Om91yMdZG6e9EMxs.png",
+   "https://framerusercontent.com/images/KraH7XoESIUuvJAKB01EAGYHN8A.png"
+  ]
+ },
+ {
+  "title": "Real-Estate Website Guide",
+  "tag": "Done in Wix",
+  "cat": "web",
+  "year": "2023",
+  "client": "Wix",
+  "services": "Art Direction, Blog Cover",
+  "desc": [],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/XRbjkpPEEmUzxzGQnVm3C91s9aI.png"
+  ]
+ },
+ {
+  "title": "Doorloop",
+  "tag": "Home Task",
+  "cat": "web",
+  "year": "2022",
+  "client": "Doorloop",
+  "services": "Branding, Art Direction, UX/UI",
+  "desc": [],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/nR91lalyo3ggYmMJoSZ9d1Ch8r8.png",
+   "https://framerusercontent.com/images/iAZHyXbkLdRalEvtna9uKjdmw.png",
+   "https://framerusercontent.com/images/b5QQos9UOHvi3xC7aiE8b6CKkE.png",
+   "https://framerusercontent.com/images/1n8ZDadXeZTBomIZpBeL9zfaY.png"
+  ]
+ },
+ {
+  "title": "Bug Bounty",
+  "tag": "Development",
+  "cat": "web",
+  "year": "2022",
+  "client": "Wix",
+  "services": "Branding, Art Direction, Web Design",
+  "desc": [],
+  "link": "",
+  "imgs": [
+   "https://framerusercontent.com/images/JRjZpFcEraWTgDIL620LPIGIcmM.png"
+  ]
+ }
+];
+const LAB = ["https://framerusercontent.com/images/Cq1JJHJYZ3Tn9tySIbsZiiyV0k.jpg", "https://framerusercontent.com/images/65EsMuO6BUjBDMKDQJxrzWHACc.jpg", "https://framerusercontent.com/images/cWn13sEWYs8r4mLFmRXVURkNLrY.jpg", "https://framerusercontent.com/images/vL8OwgBL4MRoPmTxstnSbVqUBx8.png", "https://framerusercontent.com/images/4QiiRwmiHRgA3Vj5EXrYrHJk.jpg", "https://framerusercontent.com/images/st7plXG5rg7MFEXoHXia5H35f0.png", "https://framerusercontent.com/images/GO4s8XZUCBillmnXSxSi6qnw9rk.png", "https://framerusercontent.com/images/JrGOkD2RdfRyeC1bPNd4wYtLEQ.png", "https://framerusercontent.com/images/D1QNpi9yPfCm9j4yPrcmx3N2zo.png", "https://framerusercontent.com/images/Oj4bAwnzG1W7Ka7a7EXffHKS2M.png"];
+const EMAIL = "hello@yourdomain.com"; // TODO: your real email
+
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n+1).padStart(2,'0');
+const one=(src,alt,lazy=true)=>/\.(mp4|webm)$/i.test(src)?`<video src="${src}" muted loop playsinline autoplay></video>`:`<img src="${src}" alt="${alt}" crossorigin="anonymous" ${lazy?'loading="lazy"':''}>`;
+
+$('works-title').textContent=`Works[${PROJECTS.length}]`;
+$('nav-works').textContent=`Works[${PROJECTS.length}]`;
+
+$('grid').innerHTML=PROJECTS.map((p,i)=>`<a class="card reveal" href="#p/${i}" data-cat="${p.cat}">
+  <div class="thumb">${one(p.imgs[0],p.title)}</div>
+  <div class="card-info"><h3 class="h4">${p.title}</h3><span class="mute">${[p.client,p.year].filter(Boolean).join(' · ')}</span></div></a>`).join('');
+$('index').innerHTML=PROJECTS.map((p,i)=>`<a class="irow" href="#p/${i}" data-cat="${p.cat}" data-i="${i}">
+  <span class="mute">${pad(i)}</span><span class="h4">${p.title}</span><span class="c3 mute">${p.client||''}</span><span class="c4 mute">${p.tag||''}</span><span class="r mute">${p.year||''}</span></a>`).join('');
+$('labtrack').innerHTML=[...LAB,...LAB].map(u=>`<img src="${u}" alt="Lab experiment" crossorigin="anonymous" loading="lazy">`).join('');
+
+/* filters / view */
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('on',x===b));
+  const f=b.dataset.filter;let n=0;
+  document.querySelectorAll('.card,.irow').forEach(el=>{const s=f==='all'||el.dataset.cat===f;el.classList.toggle('hide',!s);if(s&&el.classList.contains('card'))n++;});
+  $('works-title').textContent=`Works[${n}]`;
+});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));
+  const idx=b.dataset.view==='index';$('grid').classList.toggle('off',idx);$('index').classList.toggle('on',idx);
+});
+
+/* index hover preview */
+const prev=$('preview');let mx=0,my=0;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;prev.style.left=mx+'px';prev.style.top=my+'px';});
+document.querySelectorAll('.irow').forEach(r=>{
+  r.onmouseenter=()=>{prev.innerHTML=one(PROJECTS[+r.dataset.i].imgs[0],'');prev.classList.add('show');};
+  r.onmouseleave=()=>prev.classList.remove('show');
+});
+
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.08});
+const watch=root=>root.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));
+watch(document);
+
+/* clock */
+const tick=()=>{$('clock').textContent=new Date().toLocaleTimeString('en-US',{timeZone:'Asia/Jerusalem',hour:'numeric',minute:'2-digit',second:'2-digit'});};
+tick();setInterval(tick,1000);$('yr').textContent=new Date().getFullYear();
+
+/* copy mail */
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(EMAIL);$('copy').textContent='Copied!';}catch(e){$('copy').textContent=EMAIL;}setTimeout(()=>$('copy').textContent='Copy mail',1800);};
+
+/* project page */
+const cs=$('case'),csIn=$('cs');
+function openCase(i){
+  const p=PROJECTS[i],n=PROJECTS.length,a=(i+1)%n,b=(i+2)%n;
+  const [lead,...rest]=p.desc||[];
+  const gal=p.imgs.slice(1);
+  csIn.innerHTML=`
+    <h1 class="h1 cs-title">${p.title}</h1>
+    <div class="cs-meta">
+      <div><span class="mute">Client</span><span>${p.client||'—'}</span></div>
+      ${p.year?`<div><span class="mute">Year</span><span>${p.year}</span></div>`:''}
+      <div><span class="mute">Type</span><span>${p.tag||'—'}</span></div>
+    </div>
+    <div class="cs-media">${one(p.imgs[0],p.title,false)}</div>
+    <div class="cs-about">
+      <span class="up">About project</span>
+      ${lead?`<p class="h3">${lead}</p>`:''}
+      ${rest.length?`<div class="more">${rest.map(t=>`<p>${t}</p>`).join('')}</div>`:''}
+      <div class="cs-facts">
+        ${p.services?`<div><span class="mute">Services</span><span>${p.services}</span></div>`:''}
+        ${p.link?`<div><span class="mute">Visit site</span><a class="hov" href="${p.link}" target="_blank" rel="noopener">${p.link.replace(/^https?:\/\//,'')} →</a></div>`:''}
+      </div>
+    </div>
+    ${gal.length?`<div class="cs-gal">${gal.map((s,k)=>`<figure class="${(k%3===0||gal.length===1)?'full':''}">${one(s,p.title)}</figure>`).join('')}</div>`:''}
+    <div class="cs-next">
+      <div class="ttl">( More works )</div>
+      <div class="pair">${[a,b].map(j=>`<a href="#p/${j}" class="hov"><div class="thumb">${one(PROJECTS[j].imgs[0],PROJECTS[j].title)}</div>${PROJECTS[j].title}</a>`).join('')}</div>
+    </div>
+    <div class="contact" style="padding-left:0;padding-right:0">
+      <div class="talk">
+        <span class="lbl">Let’s talk</span>
+        <div class="lnk"><a href="mailto:${EMAIL}" class="hov">${EMAIL} →</a><a href="https://www.instagram.com/johnnyorel" target="_blank" rel="noopener" class="hov">Instagram →</a><a href="#work" class="hov">← All works</a></div>
+      </div>
+    </div>`;
+  cs.classList.add('open');cs.scrollTop=0;document.body.style.overflow='hidden';
+}
+function closeCase(){cs.classList.remove('open');document.body.style.overflow='';}
+function route(){const m=location.hash.match(/^#p\/(\d+)$/);if(m&&PROJECTS[+m[1]])openCase(+m[1]);else if(cs.classList.contains('open'))closeCase();}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cs.classList.contains('open'))location.hash='work';});
+route();
+}
+
+/* ===== multiplayer cursor ===== */
+{
+const mc=document.getElementById('mc'),tag=document.getElementById('mctag'),ptr=document.getElementById('mcptr');
+const IDLE=["Let’s talk","Brand","Marketing","Visual design","Creative thinking"];
+const YAY=["Yayyy we’re scrolling!","Wheeeee","Here we gooo","Woohoo!","Weee, more work"];
+let txt,idle=0,mode='idle',sentT=null,idleT=null,scrollT=null,holdT=null,typeT=null,target='',scrolling=false,sparkT=0;
+const blurG=document.getElementById('cblurG'),body=document.getElementById('mcbody');let blurOn=false;
+let x=-200,y=-200,px=x,py=y,vx=0,vy=0,sx=x,sy=y,svx=0,svy=0,scrollV=0,dir=1;
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function flip(){const w=tag.offsetWidth;mc.classList.toggle('flip',x+w+70>innerWidth);}
+function mount(t=''){tag.innerHTML='<span class="mc-txt"></span><span class="mc-caret"></span>';txt=tag.firstChild;txt.textContent=t;}
+mount(IDLE[0]);
+
+/* typewriter: backspaces to the shared prefix, then types the rest with a human rhythm */
+function typeTo(t,fast=false,done){
+  clearTimeout(typeT);target=t;
+  if(reduce){txt.textContent=t;flip();done&&done();return;}
+  tag.classList.add('typing');
+  const step=()=>{
+    const cur=txt.textContent;
+    if(cur===target){tag.classList.remove('typing');done&&done();return;}
+    if(!target.startsWith(cur)){txt.textContent=cur.slice(0,-1);typeT=setTimeout(step,fast?14:rnd(22,38));}
+    else{const ch=target[cur.length];txt.textContent=cur+ch;
+      tag.animate([{scale:1.035},{scale:1}],{duration:120,easing:'ease-out'});
+      typeT=setTimeout(step,(fast?rnd(18,34):rnd(45,95))+(/[ ,.!’]/.test(ch)?(fast?20:110):0));}
+    flip();
+  };
+  step();
+}
+function say(t,fast,done){if(mode==='chat'||mode==='sent'||!txt)return;typeTo(t,fast,done);}
+function nextIdle(){clearTimeout(holdT);holdT=setTimeout(()=>{if(mode==='idle'&&!scrolling){idle=(idle+1)%IDLE.length;say(IDLE[idle],false,nextIdle);}else nextIdle();},1700);}
+
+/* physics loop: arrow is exact, the tag trails on a spring and leans with speed */
+function loop(t){
+  vx=vx*.8+(x-px)*.2;vy=vy*.8+(y-py)*.2;px=x;py=y;
+  if(reduce){sx=x;sy=y;}else{svx=(svx+(x-sx)*.16)*.72;svy=(svy+(y-sy)*.16)*.72;sx+=svx;sy+=svy;}
+  scrollV*=.86;
+  mc.style.transform=`translate(${x-5}px,${y-4}px)`;
+  /* motion blur: the faster the page scrolls, the more the cursor smears along the scroll axis */
+  const mb=reduce?0:Math.min(Math.abs(scrollV)*.7,8);
+  if(mb>.25){blurG.setAttribute('stdDeviation',`0 ${mb.toFixed(2)}`);if(!blurOn){body.style.filter='url(#cblur)';blurOn=true;}}
+  else if(blurOn){body.style.filter='';blurG.setAttribute('stdDeviation','0 0');blurOn=false;}
+  ptr.style.scale=`1 ${(1+mb*.035).toFixed(3)}`;
+  const lx=clamp(sx-x,-60,60),ly=clamp(sy-y-scrollV*2.2,-60,60);
+  tag.style.transform=`translate(${lx}px,${ly}px) rotate(${clamp(-lx*.25,-10,10)}deg) scale(${mode==='hover'?1.06:1},${(1+mb*.02).toFixed(3)})`;
+  ptr.style.rotate=`${reduce||scrolling?0:clamp(vx*.9,-14,14)}deg`;
+  requestAnimationFrame(loop);
+}
+function wake(){mc.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>mc.classList.add('idle'),1400);}
+if(fine){
+  addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;if(!mc.classList.contains('on')){px=sx=x;py=sy=y;mc.classList.add('on');}flip();wake();},{passive:true});
+  document.addEventListener('mouseleave',()=>mc.classList.remove('on'));
+  addEventListener('pointerdown',e=>{mc.classList.add('down');const r=document.createElement('div');r.className='mc-ring';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);setTimeout(()=>r.remove(),600);});
+  addEventListener('pointerup',()=>mc.classList.remove('down'));
+  document.addEventListener('pointerover',e=>{
+    mc.classList.toggle('link',!!e.target.closest('a,button'));
+    if(mode==='chat'||mode==='sent'||scrolling)return;
+    const proj=e.target.closest('.card,.irow,.cs-next a');
+    if(proj){if(mode!=='hover'){mode='hover';mc.classList.add('hot');say('View more',true);}}
+    else if(mode==='hover'){mode='idle';mc.classList.remove('hot');say(IDLE[idle],true,nextIdle);}
+  });
+  /* scrolling: grab hand, happy wiggle, sparkles and a cheer */
+  document.addEventListener('scroll',e=>{
+    const el=e.target===document?document.scrollingElement:e.target;
+    const now=el.scrollTop,d=now-(el._ls??now);el._ls=now;if(d)dir=d>0?1:-1;
+    scrollV+=clamp(d*.12,-9,9);
+    if(!scrolling&&mode!=='chat'&&mode!=='sent'){scrolling=true;mc.classList.add('scroll','yay');clearTimeout(holdT);
+      const p=YAY[Math.random()*YAY.length|0];typeTo(dir>0?p+' ↓':p+' ↑',true);}
+    else if(!scrolling){mc.classList.add('scroll');}
+    wake();clearTimeout(scrollT);
+    scrollT=setTimeout(()=>{mc.classList.remove('scroll','yay');
+      if(scrolling){scrolling=false;if(mode==='hover')typeTo('View more',true);else{mode='idle';mc.classList.remove('hot');typeTo(IDLE[idle],true,nextIdle);}}},650);
+  },{capture:true,passive:true});
+  nextIdle();requestAnimationFrame(loop);
+}
+/* press / to type, like Figma cursor chat */
+function openChat(){
+  clearTimeout(typeT);clearTimeout(holdT);
+  mode='chat';clearTimeout(sentT);mc.classList.remove('hot');mc.classList.add('chat');
+  tag.innerHTML='<input class="mc-in" id="mcin" maxlength="80" placeholder="Say something" autocomplete="off" spellcheck="false" />';
+  const inp=document.getElementById('mcin');
+  const fit=()=>{inp.style.width=Math.max(12,inp.value.length+1)+'ch';flip();};
+  inp.addEventListener('input',fit);fit();inp.focus();
+  inp.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.key==='Escape'){mode='closing';closeChat();}
+    if(e.key==='Enter'){const v=inp.value.trim();mode='sent';if(!v){closeChat();return;}
+      tag.innerHTML='<span class="mc-txt"></span>';tag.firstChild.textContent=v;
+      tag.animate([{scale:.85},{scale:1.08},{scale:1}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1.4)'});
+      sentT=setTimeout(closeChat,4500);}
+  });
+  inp.addEventListener('blur',()=>{if(mode==='chat')setTimeout(()=>{if(mode==='chat')closeChat();},0);});
+}
+function closeChat(){
+  clearTimeout(sentT);mode='idle';mc.classList.remove('chat');mount('');flip();typeTo(IDLE[idle],true,nextIdle);
+}
+addEventListener('keydown',e=>{
+  if(!fine||e.key!=='/'||mode==='chat')return;
+  const t=e.target;if(t.closest&&t.closest('input,textarea,[contenteditable]'))return;
+  e.preventDefault();openChat();
+});
+}
+
+/* ===== scroll-only spherical prism lens (WebGL) =====
+   While scrolling, the visible page (images, text, lines, panels) is redrawn into an
+   offscreen buffer, then the whole frame is pushed through one spherical lens: the centre
+   magnifies, the edges curve and smear outward, colours split like a prism and the rim
+   catches rainbow light. At rest the canvas fades out and the real page is untouched. */
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root=document.documentElement,prism=document.getElementById('prism');
+const cv=document.createElement('canvas');cv.id='lens';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+const gl=!reduce&&cv.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:true});
+let delta=0,vel=0,amt=0,amtV=0,sign=1,active=false;
+document.addEventListener('scroll',e=>{
+  const el=e.target===document?document.scrollingElement:e.target;
+  const now=el.scrollTop,d=now-(el._lz??now);el._lz=now;delta+=d;
+},{capture:true,passive:true});
+
+if(gl){
+const IMG='.thumb img,.cs-media img,.cs-gal img,.lab-track img';
+const TXT='.ft-links a,.ft-info,.ft-say,.ft-bottom>span,.ft-soc,h1,h2,h3,p,.card-info,.controls,.lab-head span,.about-grid>span,.rowi,.talk,.sign,.irow,.cs-meta,.cs-about>span,.cs-facts,.cs-next .ttl,.pair a,.hero-slot span';
+const BOX='.site-foot,.hero-slot,.thumb,.cs-media,.cs-gal figure';
+const LINE='.rowi,.irow,.rows,.index';
+let dpr=1,W=1,H=1;
+
+const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;};
+const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,v));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p;};
+/* scene pass: textured or solid rectangles at their DOM position */
+const P1=prog(`attribute vec2 aPos;uniform vec4 uRect;uniform vec2 uRes;varying vec2 vUv;
+void main(){vec2 p=uRect.xy+aPos*uRect.zw;gl_Position=vec4(p.x/uRes.x*2.0-1.0,1.0-p.y/uRes.y*2.0,0,1);vUv=aPos;}`,
+`precision mediump float;varying vec2 vUv;uniform sampler2D uTex;uniform vec2 uCov,uOff;uniform vec4 uCol;uniform float uSolid;
+void main(){gl_FragColor=uSolid>.5?uCol:texture2D(uTex,vUv*uCov+uOff);}`);
+/* lens pass */
+const P2=prog(`attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos;gl_Position=vec4(aPos*2.0-1.0,0,1);}`,
+`precision highp float;varying vec2 vUv;uniform sampler2D uScene;uniform float uAmt,uVel,uAsp;
+vec2 warp(vec2 uv,float k){vec2 p=uv-.5;p.x*=uAsp;float r2=dot(p,p);p*=(1.0-.26*k)+k*1.30*r2;p.x/=uAsp;return p+.5;}
+vec3 S(vec2 u){return texture2D(uScene,clamp(u,.0005,.9995)).rgb;}
+void main(){
+ vec2 p=vUv-.5,pa=p*vec2(uAsp,1.0);float r2=dot(pa,pa),k=uAmt;
+ vec2 dir=p/(length(p)+1e-4);vec3 c=vec3(0);
+ for(int i=0;i<12;i++){float t=float(i)/11.0-.5;
+  vec2 o=dir*t*k*r2*.11+vec2(0,t*uVel*.03);                 /* radial smear grows toward the rim */
+  c.r+=S(warp(vUv,k*.92)+o*1.12).r;c.g+=S(warp(vUv,k)+o).g;c.b+=S(warp(vUv,k*1.09)+o*.9).b;}
+ c/=12.0;
+ float w=smoothstep(.10,.55,r2)*k,a=atan(p.y,p.x);
+ vec3 ir=.5+.5*cos(6.2831*(r2*1.7+a*.16+vec3(0,.33,.67)));  /* iridescent light caught by the glass */
+ c=mix(c,c*(.72+.42*ir)+ir*.10,w*.9);
+ c+=pow(w,2.0)*.16;
+ gl_FragColor=vec4(c,1.0);}`);
+const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,0,1,1,0,1,1]),gl.STATIC_DRAW);
+const U1={},U2={};
+['uRect','uRes','uTex','uCov','uOff','uCol','uSolid'].forEach(n=>U1[n]=gl.getUniformLocation(P1,n));
+['uScene','uAmt','uVel','uAsp'].forEach(n=>U2[n]=gl.getUniformLocation(P2,n));
+const bindPos=p=>{const a=gl.getAttribLocation(p,'aPos');gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);};
+
+let fbo,fboTex;
+function size(){
+  dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+  if(fboTex)gl.deleteTexture(fboTex);if(fbo)gl.deleteFramebuffer(fbo);
+  fboTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,fboTex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cv.width,cv.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR));
+  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));
+  fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fboTex,0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);txtCache.clear();
+}
+const txtCache=new Map();
+addEventListener('resize',()=>size());
+document.fonts&&document.fonts.ready.then(()=>txtCache.clear());
+
+function upload(src){
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+  [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR));
+  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));
+  return t;
+}
+/* images: downscaled once, LRU-cached */
+const imgCache=new Map(),scratch=document.createElement('canvas'),sx=scratch.getContext('2d');
+function imgTex(img){
+  let t=imgCache.get(img);if(t){t.used=performance.now();return t;}
+  if(!img.complete||!img.naturalWidth)return null;
+  const s=Math.min(1,960/Math.max(img.naturalWidth,img.naturalHeight));
+  scratch.width=Math.max(1,Math.round(img.naturalWidth*s));scratch.height=Math.max(1,Math.round(img.naturalHeight*s));
+  try{sx.clearRect(0,0,scratch.width,scratch.height);sx.drawImage(img,0,0,scratch.width,scratch.height);t={tex:upload(scratch),w:img.naturalWidth,h:img.naturalHeight,used:performance.now()};}catch(e){return null;}
+  imgCache.set(img,t);
+  if(imgCache.size>36){let o=null;for(const e of imgCache)if(!o||e[1].used<o[1].used)o=e;gl.deleteTexture(o[1].tex);imgCache.delete(o[0]);}
+  return t;
+}
+/* text: each block is typeset into a canvas word by word, at the exact spots the browser laid it out */
+const rng=document.createRange();
+function txtTex(el,r){
+  const key=Math.round(r.width)+'x'+Math.round(r.height)+'|'+el.textContent;
+  const c0=txtCache.get(el);if(c0&&c0.key===key)return c0;if(c0)gl.deleteTexture(c0.tex);
+  const c=document.createElement('canvas'),x=c.getContext('2d');
+  c.width=Math.max(1,Math.ceil(r.width*dpr));c.height=Math.max(1,Math.ceil(r.height*dpr));x.scale(dpr,dpr);
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
+  while(n=tw.nextNode()){
+    const pe=n.parentElement,cs=getComputedStyle(pe);
+    if(!n.textContent.trim()||cs.visibility==='hidden'||cs.display==='none')continue;
+    x.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    x.fillStyle=cs.color;if('letterSpacing' in x)x.letterSpacing=cs.letterSpacing==='normal'?'0px':cs.letterSpacing;
+    const up=cs.textTransform==='uppercase',desc=x.measureText('Hg').fontBoundingBoxDescent||0;
+    const s=n.textContent,re=/\S+/g;let m;
+    while(m=re.exec(s)){
+      rng.setStart(n,m.index);rng.setEnd(n,m.index+m[0].length);
+      const rr=rng.getClientRects()[0];if(!rr||!rr.width)continue;
+      x.fillText(up?m[0].toUpperCase():m[0],rr.left-r.left,rr.bottom-r.top-desc);
+    }
+  }
+  const t={tex:upload(c),key};txtCache.set(el,t);return t;
+}
+const rgba=s=>{const m=s.match(/[\d.]+/g)||[0,0,0,0];return [m[0]/255,m[1]/255,m[2]/255,m[3]===undefined?1:+m[3]];};
+
+function rect(r,col){gl.uniform1f(U1.uSolid,1);gl.uniform4f(U1.uCol,col[0]*col[3],col[1]*col[3],col[2]*col[3],col[3]);gl.uniform4f(U1.uRect,r.left,r.top,r.width,r.height);gl.drawArrays(gl.TRIANGLES,0,6);}
+function tex(t,r,cx=1,cy=1,ox=0,oy=0){gl.uniform1f(U1.uSolid,0);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform2f(U1.uCov,cx,cy);gl.uniform2f(U1.uOff,ox,oy);gl.uniform4f(U1.uRect,r.left,r.top,r.width,r.height);gl.drawArrays(gl.TRIANGLES,0,6);}
+const vis=r=>r.width>0&&r.height>0&&r.bottom>-40&&r.top<H+40&&r.right>0&&r.left<W;
+const hiddenByReveal=el=>{const rv=el.closest('.reveal');return rv&&!rv.classList.contains('in');};
+
+function drawScene(){
+  const caseOpen=document.getElementById('case').classList.contains('open'),scope=caseOpen?document.getElementById('case'):document.querySelector('main');
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,cv.width,cv.height);
+  gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(P1);bindPos(P1);gl.uniform2f(U1.uRes,W,H);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  /* panels and rules */
+  for(const el of scope.querySelectorAll(BOX)){const r=el.getBoundingClientRect();if(!vis(r)||hiddenByReveal(el))continue;const c=rgba(getComputedStyle(el).backgroundColor);if(c[3]>0)rect(r,c);}
+  for(const el of scope.querySelectorAll(LINE)){const r=el.getBoundingClientRect();if(!vis(r)||hiddenByReveal(el))continue;const cs=getComputedStyle(el);
+    const bt=parseFloat(cs.borderTopWidth),bb=parseFloat(cs.borderBottomWidth);
+    if(bt)rect({left:r.left,top:r.top,width:r.width,height:bt},rgba(cs.borderTopColor));
+    if(bb)rect({left:r.left,top:r.bottom-bb,width:r.width,height:bb},rgba(cs.borderBottomColor));}
+  /* images, cropped like object-fit: cover */
+  gl.enable(gl.SCISSOR_TEST);
+  for(const img of scope.querySelectorAll(IMG)){
+    const r=img.getBoundingClientRect();if(!vis(r)||hiddenByReveal(img))continue;
+    const t=imgTex(img);if(!t)continue;
+    const b=(img.closest('.thumb')||img).getBoundingClientRect();
+    gl.scissor(Math.floor(b.left*dpr),Math.floor((H-b.bottom)*dpr),Math.ceil(b.width*dpr),Math.ceil(b.height*dpr));
+    const ia=t.w/t.h,ra=r.width/r.height;let cx=1,cy=1;if(ia>ra)cx=ra/ia;else cy=ia/ra;
+    tex(t.tex,r,cx,cy,(1-cx)/2,(1-cy)/2);
+  }
+  gl.disable(gl.SCISSOR_TEST);
+  /* type */
+  for(const el of scope.querySelectorAll(TXT)){
+    if(el.parentElement.closest(TXT))continue;
+    const r=el.getBoundingClientRect();if(!vis(r)||hiddenByReveal(el))continue;
+    tex(txtTex(el,r).tex,r);
+  }
+  gl.disable(gl.BLEND);
+  /* lens */
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);
+  gl.useProgram(P2);bindPos(P2);gl.bindTexture(gl.TEXTURE_2D,fboTex);
+  gl.uniform1f(U2.uAmt,amt);gl.uniform1f(U2.uVel,vel);gl.uniform1f(U2.uAsp,W/H);
+  gl.drawArrays(gl.TRIANGLES,0,6);
+}
+size();
+/* warm image textures near the viewport while idle, so the first scroll doesn't hitch */
+const ric=window.requestIdleCallback||(f=>setTimeout(f,120));
+(function warm(){if(!active){let n=0;for(const img of document.querySelectorAll(IMG)){if(n>3)break;if(imgCache.has(img)||!img.complete||!img.naturalWidth)continue;const r=img.getBoundingClientRect();if(r.bottom>-H&&r.top<H*2){imgTex(img);n++;}}}ric(warm);})();
+window.__lensDraw=drawScene;
+}
+
+/* spring-smoothed strength: rises with scroll speed and settles to exactly zero at rest */
+function frame(){
+  vel+=(Math.max(-1,Math.min(1,delta/55))-vel)*.22;delta=0;
+  const target=Math.min(1,Math.abs(vel)*1.1);
+  amtV=(amtV+(target-amt)*.15)*.75;amt=Math.max(0,amt+amtV);
+  if(Math.abs(vel)>.002)sign=Math.sign(vel);
+  const on=amt>.015;
+  if(prism)prism.style.setProperty('--pi',on?Math.min(1,amt).toFixed(3):'0');
+  if(gl){
+    if(on){if(!active){active=true;root.classList.add('lens');}
+      cv.style.opacity=Math.min(1,(amt-.015)/.06).toFixed(3);   /* cross-fade in at near-zero distortion */
+      window.__lensDraw();}
+    else if(active){active=false;root.classList.remove('lens');cv.style.opacity='0';}
+  }else{root.style.setProperty('--ca',(on?amt*3*sign:0).toFixed(2)+'px');root.classList.toggle('lens-text',on);}
+  requestAnimationFrame(frame);
+}
+if(!reduce)requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
