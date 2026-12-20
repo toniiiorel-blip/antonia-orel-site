@@ -9,27 +9,42 @@
 (()=>{
   const root=document.documentElement,system=matchMedia('(prefers-color-scheme: dark)');
   const key='antonia-orel-theme',bar=document.querySelector('meta[name="theme-color"]');
-  let preference;
-  try{preference=localStorage.getItem(key);}catch{}
+  const pinkKey=key+'-pink';
+  let preference,pink=false;
+  try{preference=localStorage.getItem(key);pink=localStorage.getItem(pinkKey)==='on';}catch{}
   function apply(){
-    const dark=preference==='dark'||(preference!=='light'&&system.matches);
-    root.dataset.theme=dark?'dark':'light';
-    bar.content=dark?'#121214':'#ffffff';
+    const dark=!pink&&(preference==='dark'||(preference!=='light'&&system.matches));
+    root.dataset.theme=pink?'pink':dark?'dark':'light';
+    bar.content=pink?'#ffe0ef':dark?'#121214':'#ffffff';
     document.querySelectorAll('.theme-toggle').forEach(button=>{
       button.setAttribute('aria-pressed',String(dark));
       button.title=dark?'Switch to light mode':'Switch to dark mode';
     });
-    window.dispatchEvent(new CustomEvent('portfolio-theme',{detail:{dark}}));
+    document.querySelectorAll('.pink-toggle').forEach(button=>{
+      button.setAttribute('aria-pressed',String(pink));
+      button.title=pink?'Leave Pink Mode':'Pink Mode';
+    });
+    window.dispatchEvent(new CustomEvent('portfolio-theme',{detail:{dark,pink}}));
   }
   apply();
   system.addEventListener('change',()=>{if(!preference)apply();});
-  addEventListener('storage',e=>{if(e.key===key||e.key===null){preference=e.newValue;apply();}});
+  addEventListener('storage',e=>{
+    if(e.key===key||e.key===null)preference=e.newValue;
+    else if(e.key!==pinkKey)return;
+    if(e.key!==key)pink=e.newValue==='on';
+    apply();
+  });
   document.addEventListener('DOMContentLoaded',()=>{
-    const button=document.querySelector('.theme-toggle');
-    document.querySelector('.mnav-top .nav-tools').prepend(button.cloneNode(true));
-    document.querySelectorAll('.theme-toggle').forEach(control=>control.addEventListener('click',()=>{
-      preference=root.dataset.theme==='dark'?'light':'dark';
-      try{localStorage.setItem(key,preference);}catch{}
+    const controls=document.querySelector('.site-nav .theme-tools');
+    document.querySelector('.mnav-top .nav-tools').prepend(controls.cloneNode(true));
+    document.querySelectorAll('.theme-tools button').forEach(control=>control.addEventListener('click',()=>{
+      if(control.classList.contains('pink-toggle'))pink=!pink;
+      else{
+        preference=root.dataset.theme==='dark'?'light':'dark';
+        pink=false;
+        try{localStorage.setItem(key,preference);}catch{}
+      }
+      try{localStorage.setItem(pinkKey,pink?'on':'off');}catch{}
       apply();
     }));
     apply();
@@ -411,7 +426,15 @@
     --panel:#29292f;--raised:#39393f;--edge:rgba(255,255,255,.14);
   }
   .nav-tools{justify-self:end;display:flex;align-items:center;gap:18px}
-  .theme-toggle{position:relative;display:grid;place-items:center;width:40px;height:40px;flex:none;
+  .theme-tools{display:flex;align-items:center;gap:12px}
+  .pink-toggle{fill:none}
+  .pink-toggle svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.6)}
+  .pink-toggle:hover svg{transform:scale(1.15) rotate(-9deg)}
+  .pink-toggle:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+  .site-nav .pink-toggle{color:#ff79b8}
+  [data-theme="light"] .site-nav .pink-toggle{color:#109752}
+  .mnav .pink-toggle{color:var(--pink)}
+  .theme-toggle,.pink-toggle{position:relative;display:grid;place-items:center;width:40px;height:40px;flex:none;
     margin:-12px -8px;border-radius:50%;color:inherit;transition:background-color .2s}
   .theme-toggle svg{grid-area:1/1;width:21px;height:21px;transition:transform .32s,opacity .22s}
   .theme-toggle .sun,[data-theme="dark"] .theme-toggle .moon{opacity:0;transform:rotate(-65deg) scale(.45)}
@@ -455,6 +478,61 @@
   [data-theme="dark"] .case ::selection{color:var(--bg)}
   .case.changing-scheme,.changing-scheme .cs-head{transition:none}
 
+  /* Pink Mode */
+  :root[data-theme="pink"]{
+    --bg:#fff2f8;--ink:#51082e;--mute:#8b3a61;--line:#efb7d3;
+    --soft:#ffdeed;--pink:#d80868;--sorbet:#ffc5e2
+  }
+  [data-theme="pink"] nav.site-nav{
+    color:var(--ink);mix-blend-mode:normal;
+    background:linear-gradient(#ffe0effa 0%,#ffe0efda 58%,#ffe0ef00);
+    padding-bottom:25px
+  }
+  [data-theme="pink"] .pink-toggle{color:var(--pink);fill:currentColor}
+  [data-theme="pink"] .pink-toggle svg{filter:drop-shadow(0 2px 3px #db005b40)}
+  [data-theme="pink"] .hero{background:#ffe0ef}
+  [data-theme="pink"] .hero .h-touch{color:var(--mute)}
+  [data-theme="pink"] .btn{--bg:#58062e;--fg:#fff4fb}
+  [data-theme="pink"] .btn.light{--bg:#fff7fb;--fg:#720336;box-shadow:inset 0 0 0 1px #ed9bc2}
+  [data-theme="pink"] .pal{background:#fff6fbeb;box-shadow:0 3px 16px #a60b4d1a,0 0 0 1px #f4a5c8}
+  [data-theme="pink"] .pal .orbit{background:#ffd6e9;color:#79083f}
+  [data-theme="pink"] .pal .orbit:hover{background:var(--pink);color:white}
+  [data-theme="pink"] .pal .clr{background:var(--ink)}
+  [data-theme="pink"] .mc-tag{background:#c90862;box-shadow:0 4px 12px #99014426,0 0 0 1px #fff7fb}
+  [data-theme="pink"] .controls .grp:not(.seg) button,
+  [data-theme="pink"] .controls .seg{background:#ffd9e9;color:var(--ink);box-shadow:none}
+  [data-theme="pink"] .controls .seg button{color:var(--mute)}
+  [data-theme="pink"] .controls .grp button:hover{background:var(--sorbet);color:var(--ink)}
+  [data-theme="pink"] .controls .grp button.on{background:var(--pink);color:white;box-shadow:none}
+  [data-theme="pink"] .lab-chip{background:#fff4fbee}
+  [data-theme="pink"] .lab-chip .ic,[data-theme="pink"] .lab-chip.c2 .bar{background:var(--sorbet)}
+  [data-theme="pink"] .logos svg{fill:var(--mute)}
+  [data-theme="pink"] .logos li:hover svg{fill:var(--pink)}
+  [data-theme="pink"] .cs-head .h1{color:var(--ink)}
+  [data-theme="pink"] .site-foot{background:#51082e;color:#ffe8f2}
+  [data-theme="pink"] .site-foot .ft-say{color:#f8bcd7}
+  [data-theme="pink"] .site-foot .ft-links a::before{background:#ff67b4}
+  @media(max-width:880px) and (min-width:761px){.nav-r span:first-child{display:none}}
+  @media(max-width:360px){.theme-tools{gap:10px}.nav-tools{gap:10px}}
+  /* Four-point glints stay outside the paint textures. */
+  .cat-glints{display:none}
+  [data-theme="pink"] .hero.ready .cat-glints{
+    display:block;position:absolute;left:var(--cx);top:var(--cy);
+    width:var(--rad);height:var(--rad);pointer-events:none;z-index:2
+  }
+  .cat-glints i{
+    position:absolute;width:14%;aspect-ratio:.8;translate:-50% -50%;
+    background:#fffafa;clip-path:polygon(50% 0,57% 27%,65% 39%,76% 45%,100% 50%,76% 55%,65% 61%,57% 73%,50% 100%,43% 73%,35% 61%,24% 55%,0 50%,24% 45%,35% 39%,43% 27%);
+    animation:glint 3.2s ease-in-out infinite
+  }
+  .cat-glints i:nth-child(1){left:-103%;top:-55%;background:#f34693}
+  .cat-glints i:nth-child(2){left:-111%;top:-42%;width:7%;animation-delay:-.45s}
+  .cat-glints i:nth-child(3){left:96%;top:-71%;animation-delay:-1.3s}
+  .cat-glints i:nth-child(4){left:106%;top:-61%;width:7%;background:#ed338a;animation-delay:-1.7s}
+  .cat-glints i:nth-child(5){left:94%;top:63%;width:11%;animation-delay:-2.4s}
+  @keyframes glint{0%,100%{scale:.57;opacity:.58}42%{scale:1.08;opacity:1}60%{scale:.89}}
+
+
 </style>
 </head>
 <body>
@@ -464,6 +542,12 @@
   <div class="nav-links"><a href="#work" id="nav-works">Work</a><a href="#lab">Lab</a><a href="#about">About</a><a href="#contact">Contact</a></div>
   <div class="nav-tools">
     <div class="nav-r"><span>Tel Aviv</span>&nbsp;&nbsp;<span id="clock">—</span></div>
+    <div class="theme-tools">
+    <button class="pink-toggle" type="button" aria-label="Pink Mode" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+        <path d="M12 21C9 18.6 2 13.6 2 7.9 2 2.7 8.6 1.1 12 6c3.4-4.9 10-3.3 10 1.9C22 13.6 15 18.6 12 21Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+      </svg>
+    </button>
     <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false">
       <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M20.94 14.45A9.3 9.3 0 0 1 9.55 3.06a9.4 9.4 0 1 0 11.39 11.39Z"/>
@@ -474,6 +558,7 @@
         <path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.58 4.58l1.76 1.76m11.32 11.32 1.76 1.76M4.58 19.42l1.76-1.76M17.66 6.34l1.76-1.76"/>
       </svg>
     </button>
+    </div>
     <button class="nav-menu" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span>Menu</span><i></i></button>
   </div>
 </nav>
@@ -550,6 +635,7 @@
   <!-- Interactive clay sculpture with projected spray paint -->
   <section class="hero" id="hero" data-cursor="Hold to spray">
     <canvas id="clay" role="img" aria-label="White clay cat. Hold and drag to spray paint, or use two fingers on touchscreens."></canvas>
+    <div class="cat-glints" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="h-copy">
       <h1 class="h-title" aria-label="Your favorite brand designer.">
         <span class="ln ln1" data-t="Your favorite"></span>
@@ -1447,6 +1533,14 @@ function applyTone(t){
   if(!t)t={h:330,s:70,l:60};                      /* monochrome cover: fall back to the site pink */
   currentTone=t;
   const h=Math.round(t.h),s=Math.min(Math.max(t.s,48),82);
+  if(document.documentElement.dataset.theme==='pink'){
+    el.style.setProperty('--pbg','#fff2f8');
+    el.style.setProperty('--pband','#ffd6ea');
+    el.style.setProperty('--pacc','#ba0059');
+    el.style.setProperty('--pline','#eaaac9');
+    el.style.setProperty('--pmute','#853555');
+    return;
+  }
   if(document.documentElement.dataset.theme==='dark'){
     el.style.setProperty('--pbg',`hsl(${h} 12% 8%)`);
     el.style.setProperty('--pband',`hsl(${h} ${Math.min(36,s*.44)}% 15%)`);
@@ -1904,6 +1998,8 @@ function clayCat(hero, brush) {
     layout(location=2) in vec2 uv;
     layout(location=3) in float ao;
     uniform vec4 turn;
+    uniform bool blush;
+    out vec3 modelPoint;
     uniform vec4 pose; // roll, bounce, scale, eyelid closure
     uniform vec4 detail; // ear flex, gaze
 
@@ -1919,6 +2015,7 @@ function clayCat(hero, brush) {
       return vec3(c*q.x-s*q.y,s*q.x+c*q.y,q.z);
     }
     void main(){
+      modelPoint=p;
       vec3 pos=p, norm=normal;
       shade=ao;
       if(!wall){
@@ -1926,6 +2023,15 @@ function clayCat(hero, brush) {
           // Compress each eye along a curved lid line, retracting the pupil.
           bool pupil=mod(uv.x,.5)>.1245;
           if(pupil){
+            if(blush){
+              // Sculpt a heart from each pupil and transform its normals with the same warp.
+              float u=(p.x-sign(p.x)*.194)/.102, v=(p.y-.012)/.108;
+              float cut=exp(-18.*u*u), h=sqrt(u*u+.001);
+              pos.x+=sign(p.x)*.024+.102*(.095*u+.24*u*v);
+              pos.y=.012+.108*(.87*v+.37*h-.09-.21*(v+1.)*cut);
+              mat2 J=mat2(1.095+.24*v,1.059*(.37*u/h+7.56*(v+1.)*u*cut),.227*u,.87-.21*cut);
+              norm.xy=transpose(inverse(J))*norm.xy;
+            }
             pos.xy+=detail.zw*(1.-pose.w);
             pos.z+=sign(pos.x)*detail.z*.32;
           }
@@ -1956,7 +2062,8 @@ function clayCat(hero, brush) {
     precision highp float;
     uniform sampler2D pigment,shadowMap;
     uniform vec4 fit;
-    uniform bool silhouette,night;
+    uniform bool silhouette,night,blush;
+    in vec3 modelPoint;
     float penumbra(vec2 p, float radius){
       vec2 d=fit.xy*radius*.5;
       vec2 e=vec2(d.x,-d.y);
@@ -2000,13 +2107,18 @@ function clayCat(hero, brush) {
           base=vec3(.087,.086,.103)+vec3(.152,.140,.176)*pool;
           shadow*=2.3;
         }
+        if(blush){
+          float glow=exp(-2.6*dot(offset,offset));
+          base=mix(vec3(1.,.877,.937),vec3(1.,.723,.867),glow);
+        }
         vec3 matte=mix(base,ink.rgb/max(ink.a,.001),ink.a*.90);
         if(night){
           // A deeper black remains distinguishable from the graphite wall.
           float darkInk=ink.a*(1.-smoothstep(.10,.20,max(ink.r,max(ink.g,ink.b))/max(.001,ink.a)));
           matte=mix(matte,vec3(.019,.018,.026),darkInk);
         }
-        frag=vec4(matte*(1.-shadow*vec3(.97,1.,.89)),1.);
+        vec3 tint=blush?vec3(.49,1.21,.87):vec3(.97,1.,.89);
+        frag=vec4(matte*(1.-shadow*tint),1.);
         return;
       }
       vec3 N=normalize(n);
@@ -2032,6 +2144,26 @@ function clayCat(hero, brush) {
           clay+=vec3(.041,.038,.06)+vec3(.24,.21,.27)*glint;
         }
         clay*=exp(-5.6*shade);
+      }
+      if(blush){
+        bool eyes=tex.y>=.75 && (tex.x<.25 || tex.x>=.5);
+        bool heart=eyes && mod(tex.x,.5)>.1245;
+        bool nose=tex.y>=.75 && !eyes;
+        vec3 rose=vec3(1.,.484,.71);
+        if(tex.y<.54 && modelPoint.z>0.){
+          vec2 cheek=(vec2(abs(modelPoint.x),modelPoint.y)-vec2(.565,-.236))/vec2(.18,.086);
+          rose=mix(rose,vec3(1.,.145,.45),.67*exp(-dot(cheek,cheek)));
+        }
+        if(eyes)rose=vec3(1.,.874,.949);
+        if(nose || heart)rose=vec3(.91,.035,.334);
+        float key=pow(max(0.,dot(N,normalize(vec3(-.32,.49,.82)))),heart||nose?56.:23.);
+        float edge=pow(max(0.,dot(N,normalize(vec3(.87,.28,.39)))),10.);
+        float wrap=.82+.235*diffuse;
+        clay=rose*vec3(wrap+.105,wrap,wrap+.032);
+        clay+=vec3(.21,.19,.23)*soft+vec3(.11,.18,.27)*edge;
+        clay+=vec3(1.,.87,.95)*key*(heart||nose?.84:.16);
+        clay+=vec3(.20,.25,.31)*rim;
+        clay*=exp(-shade*vec3(1.3,3.4,2.35));
       }
       // The wet film has a raised edge and a tighter reflection than bare clay.
       float wet=smoothstep(.05,.93,ink.a);
@@ -2076,6 +2208,8 @@ function clayCat(hero, brush) {
   }
   const size=matchMedia('(pointer:coarse)').matches?1024:2048;
   const skin=texture(size,size),skinF=target(skin),back=texture(size,size),backF=target(back);
+  const blush=loc('blush');
+  gl.uniform1i(blush,+(document.documentElement.dataset.theme==='pink'));
   const night=loc('night');
   gl.uniform1i(night,+(document.documentElement.dataset.theme==='dark'));
   const silhouette=loc('silhouette');
@@ -2116,6 +2250,10 @@ function clayCat(hero, brush) {
     const bottom=h-(hero.querySelector('.h-spray').getBoundingClientRect().top-hero.getBoundingClientRect().top)+20;
     radius=min(w*(stacked?.431:.221),(h-top-bottom)*.48);
     centerX=w*(stacked?.5:.72);centerY=(h+top-bottom)*.5;
+    const glints=hero.querySelector('.cat-glints');
+    glints.style.setProperty('--cx',centerX+'px');
+    glints.style.setProperty('--cy',centerY+'px');
+    glints.style.setProperty('--rad',radius+'px');
     gl.uniform4f(fit,2*radius/w,2*radius/h,stacked?0:.44,(bottom-top)/h);
     gl.deleteTexture(spray);
     spray=texture(brush.width,brush.height);render();placeReply();
@@ -2217,11 +2355,12 @@ function clayCat(hero, brush) {
     for(let j=0;j<(contact?4:15)&&beads.length<65;j++){
       const angle=2*PI*Math.random(),speed=(115+Math.random()*245)*min(1,radius/190);
       const vx=cos(angle)*speed+side*85,vy=sin(angle)*speed-88;
-      const r=1.05+4.7*sq(Math.random());
+      const heart=document.documentElement.dataset.theme==='pink' && j%4===0;
+      const r=heart?5+Math.random()*5:1.05+4.7*sq(Math.random());
       const light=spritz.createRadialGradient(-.34*r,-.48*r,0,0,0,r);
       light.addColorStop(0,document.documentElement.dataset.theme==='dark'?'#eeddf9':'white');light.addColorStop(.29,colour);
       light.addColorStop(.78,colour);light.addColorStop(1,colour+'aa');
-      beads.push({x,y,vx,vy,r,light,born:now,life:.24+Math.random()*.36});
+      beads.push({x,y,vx,vy,r,light,heart,born:now,life:.24+Math.random()*.36});
     }
   }
   function scatter(now){
@@ -2236,13 +2375,22 @@ function clayCat(hero, brush) {
       spritz.save();
       spritz.translate(b.x+b.vx*flight,b.y+b.vy*flight+440*t*t);
       spritz.scale(scale,scale);spritz.globalAlpha=1-u*u;
-      spritz.fillStyle=b.light;spritz.beginPath();spritz.arc(0,0,b.r,0,2*PI);spritz.fill();
+      spritz.fillStyle=b.light;spritz.beginPath();
+      if(b.heart){
+        const r=b.r;
+        spritz.rotate(b.vx*.002+u*.48);
+        spritz.moveTo(0,r);
+        spritz.bezierCurveTo(-2*r,-.5*r,-.6*r,-1.5*r,0,-.48*r);
+        spritz.bezierCurveTo(.6*r,-1.5*r,2*r,-.5*r,0,r);
+      }else spritz.arc(0,0,b.r,0,2*PI);
+      spritz.fill();
       spritz.restore();needWipe=true;
     }
   }
   // Reuse the cursor's pink label and typing caret, with independent timing.
   const reply=hero.querySelector('.cat-reply'),words=reply.querySelector('.mc-txt');
   const reactions=['That tickles!', 'Meow!', 'I’m art now.', 'Purrfect.', 'More, please!', 'Is it dry yet?'];
+  const loveNotes=['I’m blushing!', 'Pretty in pink!', 'Love this look!', 'More pink!'];
   const pixel=new Uint8Array(4);
   let letterTimer,hideTimer,nextReply=0,replyIndex=0,previous='',side=1;
   function dismiss(){
@@ -2252,7 +2400,7 @@ function clayCat(hero, brush) {
   function placeReply(lift=0,roll=0){
     if(!reply.classList.contains('speaking'))return;
     const x=centerX+radius*(side*.55-.56*roll);
-    reply.style.left=max(88,min(hero.clientWidth-88,x))+'px';
+    reply.style.left=max(100,min(hero.clientWidth-100,x))+'px';
     reply.style.top=(centerY-radius*(.64+lift+side*.48*roll))+'px';
   }
   function react(x,y,a,b,now){
@@ -2266,7 +2414,8 @@ function clayCat(hero, brush) {
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER,old);
     if(!pixel[0])return;
     const local=b>.51?'My ears!':b<-.16&&abs(a)>.45?'My whiskers!':'';
-    let phrase=local&&local!==previous?local:reactions[replyIndex++%reactions.length];
+    const lines=document.documentElement.dataset.theme==='pink'?loveNotes:reactions;
+    const phrase=local&&local!==previous?local:lines[replyIndex++%lines.length];
     previous=phrase;side=a>0?-1:1;
     nextReply=now+2120;
     words.textContent='';
@@ -2306,7 +2455,8 @@ function clayCat(hero, brush) {
   hero.classList.add("ready");resize();addEventListener('resize',resize);wake();
   addEventListener('portfolio-theme',event=>{
     gl.uniform1i(night,+event.detail.dark);
-    render(false);
+    gl.uniform1i(blush,+event.detail.pink);
+    render();
   });
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   return {
@@ -2343,11 +2493,11 @@ if(cat){hero.classList.add('ready');cv.style.display='none';}
 else {hero.classList.remove("ready");hero.querySelector('#clay').hidden=true;}
 addEventListener('blur',()=>{if(down)up();});
 /* neutral zones: the menu bar and the calls to action stay clean — paint never sticks there */
-const NEUTRAL='.site-nav .logo,.site-nav .nav-links a,.site-nav .nav-r,.site-nav .theme-toggle,.site-nav .nav-menu,.h-ctas .btn,.h-spray';
+const NEUTRAL='.site-nav .logo,.site-nav .nav-links a,.site-nav .nav-r,.site-nav .theme-tools,.site-nav .nav-menu,.h-ctas .btn,.h-spray';
 let zones=[],zt=0;
 function measure(){const hr=hero.getBoundingClientRect(),P=14;zones=[];
   for(const el of document.querySelectorAll(NEUTRAL)){if(!hero.contains(el)&&!el.closest('.site-nav'))continue;
-    let rs;if(el.matches('.btn,.h-spray,.theme-toggle'))rs=[el.getBoundingClientRect()];else{const r=document.createRange();r.selectNodeContents(el);rs=[...r.getClientRects()];}
+    let rs;if(el.matches('.btn,.h-spray,.theme-tools'))rs=[el.getBoundingClientRect()];else{const r=document.createRange();r.selectNodeContents(el);rs=[...r.getClientRects()];}
     for(const q of rs)if(q.width&&q.height)zones.push({x:q.left-hr.left-P,y:q.top-hr.top-P,w:q.width+P*2,h:q.height+P*2});}
   zt=performance.now();}
 function protect(){if(performance.now()-zt>500)measure();
