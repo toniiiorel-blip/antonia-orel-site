@@ -2036,20 +2036,23 @@ function clayCat(hero, brush) {
             pos.z+=sign(pos.x)*detail.z*.32;
           }
           float dx=abs(p.x)-.268;
-          float aperture=1.-.89*pose.w;
-          pos.y=pos.y*aperture+pose.w*(.038-1.18*dx*dx);
-          pos.z=mix(pos.z,.694+(pos.z-.69)*.34-.38*dx*dx,pose.w);
+          // Fold the pupil behind a curved lid which follows the cheek.
+          float aperture=1.-.915*pose.w;
+          pos.y=pos.y*aperture+pose.w*(.044-1.52*dx*dx);
+          pos.z=mix(pos.z,.717+(pos.z-.69)*.21-.26*dx-.43*dx*dx,pose.w);
+          if(pupil)pos.z-=.16*smoothstep(.28,.94,pose.w);
           norm.y/=aperture;
-          norm.z/=(1.-.66*pose.w);
-          norm.x+=pose.w*sign(p.x)*dx*(2.36*norm.y+.76*norm.z);
+          norm.z/=(1.-.79*pose.w);
+          norm.x+=pose.w*sign(p.x)*(3.04*dx*norm.y+(.26+.86*dx)*norm.z);
         }else if(uv.y>=.54 && uv.y<.75){
           float f=p.x<0.?detail.x:detail.y;
           float h=max(0.,p.y-.34);
           pos.x+=sign(p.x)*f*h*h;
           pos.y-=abs(f)*h*h*.46;
           norm.y=(norm.y-2.*sign(p.x)*h*f*norm.x)/max(.5,1.-.92*abs(f)*h);
-        }else if(uv.y<.54 && p.y>-.26){
-          shade*=1.-pose.w*.85;
+        }else if(uv.y<.54){
+          float socket=1.-smoothstep(.205,.345,length(vec2(abs(p.x)-.268,p.y)));
+          shade*=1.-pose.w*.90*socket;
         }
       }
       vec3 q=rotateHead(pos)*pose.z;
@@ -2063,6 +2066,7 @@ function clayCat(hero, brush) {
     uniform sampler2D pigment,shadowMap;
     uniform vec4 fit;
     uniform bool silhouette,night,blush;
+    uniform vec4 pose;
     in vec3 modelPoint;
     float penumbra(vec2 p, float radius){
       vec2 d=fit.xy*radius*.5;
@@ -2181,7 +2185,13 @@ function clayCat(hero, brush) {
         enamel*=vec3(.94,.925,.996);
         enamel+=wet*fresnel*vec3(.19,.06,.145);
       }
-      frag=vec4(clay*(1.-ink.a)+enamel,1.);
+      vec3 painted=clay*(1.-ink.a)+enamel;
+      if(tex.y>=.75 && mod(tex.x,.5)<.1245){
+        // Keep the lid crease legible even underneath a dense spray.
+        vec3 lid=blush?vec3(.46,.014,.18):night?vec3(.81,.74,.94):vec3(.24,.20,.27);
+        painted=mix(painted,lid*(.88+.18*diffuse),.94*smoothstep(.65,.98,pose.w));
+      }
+      frag=vec4(painted,1.);
     }`);
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
@@ -2268,6 +2278,42 @@ function clayCat(hero, brush) {
   const spinFor=1720;
   let pauseAt=0,spinAt=-1e5,offset=0,direction=1,waitUntil=0;
   let nextBlink=start+1900,blinkAt=-1e5;
+  let rollNow=0,bobNow=0,scaleNow=1,eyeUntil=0,closure=0,sprayingEyes=false,closing=false,reopenTimer;
+  function setPose(roll,bob,scale,lids){
+    rollNow=roll;bobNow=bob;scaleNow=scale;
+    gl.uniform4f(pose,roll,bob,scale,lids);
+  }
+  // Match rotateHead in the vertex shader. Keep the full open-eye target
+  // while squinting so a stationary spray cannot make the lids flutter.
+  function hitsEye(a,b,r){
+    const cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
+    if(cy*cp<-.28)return false;
+    const x=a/scaleNow,y=(b-bobNow)/scaleNow;
+    const u=x*cos(rollNow)+y*sin(rollNow),v=y*cos(rollNow)-x*sin(rollNow);
+    const margin=min(.084,.38*r/(radius*scaleNow));
+    for(const side of [-1,1]){
+      const depth=.69*cy-side*.268*sy;
+      if(depth*cp<-.05)continue;
+      const dx=u-(side*.268*cy+.69*sy),dy=v-depth*sp;
+      if(sq(dx/(.242+margin))+sq(dy/(.246+margin))>1)continue;
+      return true;
+    }
+    return false;
+  }
+  function sprayEyes(hit){
+    if(hit===sprayingEyes)return;
+    sprayingEyes=hit;
+    if(hit){
+      closing=!reduce.matches;
+      clearTimeout(reopenTimer);
+      if(reduce.matches){closure=1;setPose(rollNow,bobNow,scaleNow,1);render();}
+    }else{
+      eyeUntil=performance.now()+135;
+      if(reduce.matches)reopenTimer=setTimeout(()=>{
+        closure=0;setPose(rollNow,bobNow,scaleNow,0);render();
+      },135);
+    }
+  }
   function spin(now){
     if(pressed)return;
     if(reduce.matches){
@@ -2286,12 +2332,17 @@ function clayCat(hero, brush) {
   function animate(now){
     frame=0;
     if(!visible||document.hidden||reduce.matches)return;
-    if(pauseAt){scatter(now);wake();return;}
     const elapsed=now-lastFrame;
     const spinning=now-spinAt<spinFor;
-    const reactive=pressed||now-hitAt<850||now-lastAim<520||spinning||now-blinkAt<230;
+    const reactive=pressed||now<eyeUntil||closure>0||now-hitAt<850||now-lastAim<520||spinning||now-blinkAt<230;
     if(elapsed<(reactive?14:31)){wake();return;}
     lastFrame=now;
+    closure=(sprayingEyes||closing||now<eyeUntil)?min(1,closure+elapsed/68):max(0,closure-elapsed/155);
+    if(closure===1)closing=false;
+    if(pauseAt){
+      setPose(rollNow,bobNow,scaleNow,smooth(closure));
+      render();scatter(now);wake();return;
+    }
     const t=(now-start)*.001,follow=1-exp(-min(elapsed,70)*.010);
     const attention=1-.38*smooth(min(1,max(0,(now-lastAim-500)/900)));
     lookX+=(tx*attention-lookX)*follow;lookY+=(ty*attention-lookY)*follow;
@@ -2316,7 +2367,7 @@ function clayCat(hero, brush) {
     pitch=.265*lookY*(1-lift)+.055*sin(t*1.41+.5)*sway+.093*kick-.11*lift;
     const tilt=-.082*lookX+.049*sin(t*1.28+.7)*sway+roll+hitSide*.1*kick;
     const bob=.031*sin(t*1.84)*sway+.077*lift-.05*kick;
-    gl.uniform4f(pose,tilt,bob,1-.115*lift-.057*kick,max(blink,.89*twitch));
+    setPose(tilt,bob,1-.115*lift-.057*kick,max(blink,smooth(closure)));
     gl.uniform4f(detail,.36*leftFlick+.32*twitch,.40*rightFlick+.32*twitch,.048*lookX,.041*lookY);
     render();scatter(now);placeReply(bob,tilt);
     wake();
@@ -2324,7 +2375,8 @@ function clayCat(hero, brush) {
   function rest(){
     dismiss();beads.length=0;scatter(performance.now());
     tx=ty=lookX=lookY=yaw=pitch=0;spinAt=hitAt=-1e5;clearTimeout(waitUntil);autoAt=pauseAt=0;
-    gl.uniform4f(pose,0,0,1,0);gl.uniform4f(detail,0,0,0,0);render();
+    sprayingEyes=closing=false;eyeUntil=closure=0;clearTimeout(reopenTimer);
+    setPose(0,0,1,0);gl.uniform4f(detail,0,0,0,0);render();
   }
   reduce.addEventListener('change',()=>{rest();wake();});
   const watch=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake();});
@@ -2432,8 +2484,9 @@ function clayCat(hero, brush) {
     }
     type();
   }
-  function impact(x,y,colour){
+  function impact(x,y,colour,r){
     const a=(x-centerX)/radius,b=(centerY-y)/radius;
+    sprayEyes(hitsEye(a,b,r));
     const onHead=sq(a/1.01)+sq((b+.19)/.755)<1 || sq((abs(a)-.55)/.37)+sq((b-.45)/.47)<1;
     if(abs(a)<1.08&&abs(b)<1.1)react(x,y,a,b,performance.now());
     if(!onHead)return;
@@ -2444,7 +2497,7 @@ function clayCat(hero, brush) {
     }
   }
   function release(){
-    pressed=false;
+    sprayEyes(false);pressed=false;
     if(pauseAt){spinAt+=performance.now()-pauseAt;pauseAt=0;wake();}
     if(contact&&!reduce.matches&&performance.now()>autoAt){
       clearTimeout(waitUntil);
@@ -2510,7 +2563,7 @@ window.__inZone=(cx_,cy_)=>{if(performance.now()-zt>500)measure();const r=hero.g
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const g=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
 function puff(x,y,R,amt){
-  if(down)cat?.impact(x,y,color);
+  if(down)cat?.impact(x,y,color,R);
   const [r,gg,b]=rgb(color),c=a=>`rgba(${r},${gg},${b},${a})`;
   /* mist */
   let gr=cx.createRadialGradient(x,y,0,x,y,R*2.2);gr.addColorStop(0,c(.10*amt));gr.addColorStop(1,c(0));cx.fillStyle=gr;cx.beginPath();cx.arc(x,y,R*2.2,0,7);cx.fill();
