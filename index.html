@@ -240,6 +240,9 @@
   /* about */
   .about{padding-top:160px}
   .about-grid{display:grid;grid-template-columns:1fr 3fr;gap:var(--pad)}
+  .about-side{display:flex;flex-direction:column;gap:24px}
+  .about-photo{margin:0;border-radius:var(--rimg);overflow:hidden;aspect-ratio:4/5;background:var(--soft);max-width:360px}
+  .about-photo img{width:100%;height:100%;object-fit:cover;display:block}
   .about-cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--pad);margin-top:48px;max-width:900px}
   .rows{margin-top:48px;border-top:1px solid var(--line)}
   .rowi{display:grid;grid-template-columns:1fr 3fr;gap:var(--pad);padding:14px 0;border-bottom:1px solid var(--line);}
@@ -520,7 +523,10 @@
 
   <section class="about" id="about">
     <div class="about-grid">
-      <span class="up mute reveal">About</span>
+      <div class="about-side">
+        <span class="up mute reveal">About</span>
+        <figure class="about-photo reveal"><img src="img/toni.jpg" alt="Antonia Orel, smiling in a sunlit garden" width="960" height="1200" loading="lazy"></figure>
+      </div>
       <div>
         <p class="h2 reveal">Senior brand designer — building brand identities, digital experiences and the occasional 3D world.</p>
         <div class="about-cols reveal">
@@ -1522,8 +1528,8 @@ document.addEventListener('scroll',e=>{
 },{capture:true,passive:true});
 
 if(gl){
-const IMG='.thumb img,.cs-cover img,.cs-gal img,.lab-track img';
-const TXT='.ft-links a,.ft-info,.ft-say,.ft-bottom>span,.ft-soc,h1,h2,h3,p,.card-info,.controls,.lab-head span,.about-grid>span,.rowi,.talk,.sign,.irow,.cs-back,.cs-intro,.cs-meta4,.cs-story .lab,.cs-story .txt,.cs-pn a,.cs-end';
+const IMG='.thumb img,.cs-cover img,.cs-gal img,.lab-track img,.about-photo img';
+const TXT='.ft-links a,.ft-info,.ft-say,.ft-bottom>span,.ft-soc,h1,h2,h3,p,.card-info,.controls,.lab-head span,.about-side>span,.rowi,.talk,.sign,.irow,.cs-back,.cs-intro,.cs-meta4,.cs-story .lab,.cs-story .txt,.cs-pn a,.cs-end';
 const BOX='.site-foot,.thumb,.cs-cover,.cs-gal figure';
 const LINE='.rowi,.irow,.rows,.index,.cs-meta4,.cs-pn a,.cs-end';
 const RS=.72;            /* render scale of the lens buffer */
