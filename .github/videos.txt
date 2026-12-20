@@ -1,0 +1,4 @@
+img/lab-jelly.mp4 https://d8j0ntlcm91z4.cloudfront.net/user_3MNcnYoT5UJNBY85AoYGDICkIlk/hf_20261220_203052_3ccfe373-6e30-45bc-93b5-dbb8d3c7346f.mp4
+img/lab-chrome.mp4 https://d8j0ntlcm91z4.cloudfront.net/user_3MNcnYoT5UJNBY85AoYGDICkIlk/hf_20261220_203051_877065cf-f991-4b45-ab4e-5db6f5c70f91.mp4
+img/lab-popcorn.mp4 https://d8j0ntlcm91z4.cloudfront.net/user_3MNcnYoT5UJNBY85AoYGDICkIlk/hf_20261220_203051_6ccb11b9-7c72-475a-9449-c21a2ca3dc8d.mp4
+img/lab-ufo.mp4 https://d8j0ntlcm91z4.cloudfront.net/user_3MNcnYoT5UJNBY85AoYGDICkIlk/hf_20261220_203051_a241208a-543c-4faf-be66-d7dfc739c790.mp4 delogo=x=308:y=686:w=128:h=26
