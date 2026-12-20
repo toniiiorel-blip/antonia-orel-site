@@ -52,16 +52,21 @@
   .controls .grp{display:flex;gap:16px;flex-wrap:wrap}
   .controls button{color:var(--mute);transition:color .25s}
   .controls button:hover,.controls button.on{color:var(--ink)}
-  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px var(--pad)}
+  /* Buck-style work grid: pairs of small (4/12) + large (8/12), alternating sides each row */
+  .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:120px var(--pad);align-items:start}
+  .card.sm{grid-column:span 4}.card.lg{grid-column:span 8}
+  .card.sm .thumb{aspect-ratio:4/3}.card.lg .thumb{aspect-ratio:16/9}
   .card{display:block}
   .card.hide,.irow.hide{display:none}
   .thumb{aspect-ratio:4/3;overflow:hidden;background:var(--soft)}
   .thumb img,.thumb video{height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
   .card:hover .thumb img,.card:hover .thumb video{transform:scale(1.03)}
-  .card-info{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:14px}
-  .card-info span{white-space:nowrap}
+  .card-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--pad);padding-top:16px;align-items:start}
+  .card.lg .card-info{grid-template-columns:minmax(0,1fr) minmax(0,3fr)}
+  .card-info h3{margin-bottom:8px}
+  .card-info p{color:var(--mute);max-width:46ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .grid.off{display:none}
-  @media (max-width:760px){.grid{grid-template-columns:1fr;gap:40px}}
+  @media (max-width:760px){.grid{gap:64px}.card.sm,.card.lg{grid-column:1/-1}.card.sm .thumb{aspect-ratio:16/10}.card.lg .card-info,.card-info{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
 
   .index{display:none;border-top:1px solid var(--line)}
   .index.on{display:block}
@@ -161,13 +166,12 @@
   @media (hover:none),(pointer:coarse){.mc,.mc-ring{display:none}}
 
   /* prism light (inspired by sunlight through glass) */
-  .prism{position:fixed;inset:0;z-index:47;pointer-events:none;mix-blend-mode:multiply;overflow:hidden;--pi:0;--mx:0;--my:0}
-  .prism i{position:absolute;inset:-10%;display:block}
-  .prism .glow{background:radial-gradient(55% 45% at 4% 2%,rgba(255,214,140,.55),transparent 70%),radial-gradient(38% 36% at 98% 100%,rgba(255,200,170,.32),transparent 70%);opacity:calc(var(--pi)*.95)}
-  .prism .rays{transform-origin:8% 6%;background:conic-gradient(from 100deg at 8% 6%,transparent 0deg,rgba(255,150,90,.55) 7deg,rgba(255,225,120,.6) 11deg,rgba(150,235,170,.5) 15deg,rgba(120,190,255,.5) 19deg,rgba(205,150,255,.45) 23deg,transparent 29deg,transparent 44deg,rgba(255,205,130,.35) 49deg,rgba(160,210,255,.32) 55deg,transparent 62deg);-webkit-mask:radial-gradient(circle at 8% 6%,#000,transparent 62%);mask:radial-gradient(circle at 8% 6%,#000,transparent 62%);filter:blur(22px);opacity:calc(var(--pi)*.6);transform:translate(calc(var(--mx)*14px),calc(var(--my)*10px)) rotate(calc(var(--mx)*2.5deg + var(--pi)*6deg)) scale(calc(1 + var(--pi)*.08));animation:sway 9s ease-in-out infinite alternate}
-  .prism .rays2{transform-origin:96% 98%;background:conic-gradient(from 280deg at 96% 98%,transparent 0deg,rgba(255,170,120,.45) 6deg,rgba(170,225,255,.4) 12deg,rgba(220,160,255,.35) 17deg,transparent 23deg);-webkit-mask:radial-gradient(circle at 96% 98%,#000,transparent 50%);mask:radial-gradient(circle at 96% 98%,#000,transparent 50%);filter:blur(26px);opacity:calc(var(--pi)*.5);transform:translate(calc(var(--mx)*-10px),calc(var(--my)*-8px)) rotate(calc(var(--mx)*-2deg - var(--pi)*5deg))}
-  @keyframes sway{to{rotate:3deg}}
-  @media (prefers-reduced-motion:reduce){.prism .rays{animation:none}}
+  .prism{position:fixed;inset:0;z-index:47;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden;will-change:opacity}
+  .prism.on{visibility:visible}
+  .prism i{position:absolute;inset:0;display:block}
+  .prism .glow{background:radial-gradient(55% 45% at 4% 2%,rgba(255,214,140,.5),transparent 70%),radial-gradient(38% 36% at 98% 100%,rgba(255,200,170,.3),transparent 70%)}
+  .prism .rays{background:conic-gradient(from 100deg at 8% 6%,transparent 0deg,rgba(255,150,90,.22) 9deg,rgba(255,225,120,.24) 14deg,rgba(150,235,170,.2) 19deg,rgba(120,190,255,.2) 24deg,rgba(205,150,255,.18) 29deg,transparent 38deg);-webkit-mask:radial-gradient(circle at 8% 6%,#000,transparent 60%);mask:radial-gradient(circle at 8% 6%,#000,transparent 60%)}
+  .prism .rays2{background:conic-gradient(from 280deg at 96% 98%,transparent 0deg,rgba(255,170,120,.18) 8deg,rgba(170,225,255,.16) 15deg,rgba(220,160,255,.14) 21deg,transparent 28deg);-webkit-mask:radial-gradient(circle at 96% 98%,#000,transparent 50%);mask:radial-gradient(circle at 96% 98%,#000,transparent 50%)}
   /* scroll-only prism lens */
   #lens{position:fixed;inset:0;width:100%;height:100%;z-index:46;pointer-events:none;opacity:0}
   html.lens-text .h1,html.lens-text .h4{filter:drop-shadow(0 var(--ca) 0 rgba(255,40,140,.35)) drop-shadow(0 calc(var(--ca) * -1) 0 rgba(0,170,255,.35))}
@@ -338,6 +342,7 @@
    cat: web | brand | lab | art | event
    imgs: first image = cover, the rest = gallery on the project page (.jpg/.png/.gif/.mp4)
    desc: paragraphs on the project page (the first one is shown large). link: optional.
+   hidden: true keeps a project in this list but off the site.
    Images load from framerusercontent.com — download them into an /img folder
    and change the paths before you close your Framer site.
 ================================================== */
@@ -574,7 +579,8 @@ const PROJECTS = [
    "img/C0eAFyUiKLetdVtkRRbu1GDMSzQ.png",
    "img/NNyeqNQhjJqFNu6RkLBw5p4lQ.gif"
   ],
-  "link": ""
+  "link": "",
+  "hidden": true
  },
  {
   "title": "On Trend",
@@ -988,7 +994,7 @@ const PROJECTS = [
    "img/JRjZpFcEraWTgDIL620LPIGIcmM.png"
   ]
  }
-];
+].filter(p=>!p.hidden);
 const LAB = ["img/Cq1JJHJYZ3Tn9tySIbsZiiyV0k.jpg", "img/65EsMuO6BUjBDMKDQJxrzWHACc.jpg", "img/cWn13sEWYs8r4mLFmRXVURkNLrY.jpg", "img/vL8OwgBL4MRoPmTxstnSbVqUBx8.png", "img/4QiiRwmiHRgA3Vj5EXrYrHJk.jpg", "img/st7plXG5rg7MFEXoHXia5H35f0.png", "img/GO4s8XZUCBillmnXSxSi6qnw9rk.png", "img/JrGOkD2RdfRyeC1bPNd4wYtLEQ.png", "img/D1QNpi9yPfCm9j4yPrcmx3N2zo.png", "img/Oj4bAwnzG1W7Ka7a7EXffHKS2M.png"];
 const EMAIL = "ginnntonnyyy@gmail.com";
 
@@ -1000,9 +1006,14 @@ const one=(src,alt,lazy=true)=>/\.(mp4|webm)$/i.test(src)?`<video src="${src}" m
 $('works-title').textContent=`Works[${PROJECTS.length}]`;
 $('nav-works').textContent=`Works[${PROJECTS.length}]`;
 
+const CAT={web:'Web',brand:'Brand',lab:'3D lab',art:'Illustration',event:'Event'};
+const blurb=p=>{const d=(p.desc&&p.desc[0])||'';if(d){const m=d.match(/^.*?[.!?](\s|$)/);const t=(m?m[0]:d).trim();return t.length>110?t.slice(0,107).replace(/\s+\S*$/,'')+'…':t;}return [p.client,p.year].filter(Boolean).join(' · ');};
 $('grid').innerHTML=PROJECTS.map((p,i)=>`<a class="card reveal" href="#p/${i}" data-cat="${p.cat}">
   <div class="thumb">${one(p.imgs[0],p.title)}</div>
-  <div class="card-info"><h3 class="h4">${p.title}</h3><span class="mute">${[p.client,p.year].filter(Boolean).join(' · ')}</span></div></a>`).join('');
+  <div class="card-info"><span class="mute">${CAT[p.cat]||'Work'}</span><div><h3 class="h4">${p.title}</h3><p>${blurb(p)}</p></div></div></a>`).join('');
+/* alternate small/large per row, counting only visible cards so filters keep the rhythm */
+function layoutGrid(){let i=0;document.querySelectorAll('#grid .card').forEach(c=>{c.classList.remove('sm','lg');if(c.classList.contains('hide'))return;const row=i>>1,first=i%2===0;c.classList.add((row%2===0)===first?'sm':'lg');i++;});}
+layoutGrid();
 $('index').innerHTML=PROJECTS.map((p,i)=>`<a class="irow" href="#p/${i}" data-cat="${p.cat}" data-i="${i}">
   <span class="mute">${pad(i)}</span><span class="h4">${p.title}</span><span class="c3 mute">${p.client||''}</span><span class="c4 mute">${p.tag||''}</span><span class="r mute">${p.year||''}</span></a>`).join('');
 $('labtrack').innerHTML=[...LAB,...LAB].map(u=>`<img src="${u}" alt="Lab experiment" crossorigin="anonymous" loading="lazy">`).join('');
@@ -1013,6 +1024,7 @@ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{
   const f=b.dataset.filter;let n=0;
   document.querySelectorAll('.card,.irow').forEach(el=>{const s=f==='all'||el.dataset.cat===f;el.classList.toggle('hide',!s);if(s&&el.classList.contains('card'))n++;});
   $('works-title').textContent=`Works[${n}]`;
+  layoutGrid();
 });
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));
@@ -1367,22 +1379,29 @@ function draw(){
   gl.drawArrays(gl.TRIANGLES,0,6);
 }
 size();build();ric(warm);
-window.__lens={draw,ensure:()=>{if(dirty||!snap)build();},dbg:()=>snap};
+window.__lens={draw,ensure:()=>{if(!snap)build();},dbg:()=>snap};
 }
 
+let sustain=0,lastOp=-1,lastPi=-1,glow=0;
 function frame(t){
   const dt=Math.max(4,Math.min(64,t-lastT));lastT=t;
   let inst=Math.abs(acc)*16.67/dt;acc=0;if(inst>innerHeight*1.6)inst=0;
-  spd+=(inst-spd)*(inst>spd?.35:.12);           /* rise fast, fall gently */
+  const f60=dt/16.67,ease=a=>1-Math.pow(1-a,f60);   /* frame-rate independent smoothing */
+  spd+=(inst-spd)*ease(inst>spd?.35:.12);
+  /* a short flick only lights the glass; the full lens needs a long, fast scroll (~0.35s held) */
+  if(spd>ON)sustain=Math.min(2000,sustain+dt);else sustain=Math.max(0,sustain-dt*2.5);
   let target=0;
-  if(active?spd>OFF:spd>ON)target=Math.min(1,(spd-OFF)/(FULL-OFF));
+  if(active?spd>OFF:(spd>ON&&sustain>350))target=Math.min(1,(spd-OFF)/(FULL-OFF));
   amtV=(amtV+(target-amt)*.18)*.72;amt=Math.max(0,amt+amtV);
+  glow+=(Math.min(1,Math.max(amt,spd/70))-glow)*ease(.2);
+  const pi=glow>.02?+glow.toFixed(2):0;
+  if(prism&&pi!==lastPi){prism.classList.toggle('on',pi>0);prism.style.opacity=pi;lastPi=pi;}
   const on=amt>.012;
-  if(prism)prism.style.setProperty('--pi',on?Math.min(1,amt).toFixed(3):'0');
   if(gl){
     if(on){if(!active){window.__lens.ensure();active=true;root.classList.add('lens');}
-      cv.style.opacity=Math.min(1,(amt-.012)/.08).toFixed(3);window.__lens.draw();}
-    else if(active){active=false;root.classList.remove('lens');cv.style.opacity='0';}
+      const op=+Math.min(1,(amt-.012)/.08).toFixed(2);if(op!==lastOp){cv.style.opacity=op;lastOp=op;}
+      window.__lens.draw();}
+    else if(active){active=false;root.classList.remove('lens');cv.style.opacity='0';lastOp=0;}
   }
   requestAnimationFrame(frame);
 }
