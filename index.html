@@ -1452,7 +1452,7 @@ if(fine){
     mc.classList.toggle('link',!!e.target.closest('a,button'));
     if(mode==='chat'||mode==='sent'||scrolling)return;
     const proj=e.target.closest('.card,.irow,.cs-pn a');
-    const lbl=!e.target.closest('a,button,.hw,.pal')&&e.target.closest('[data-cursor]');
+    const lbl=!e.target.closest('a,button,.hw,.pal,.h-eyebrow,.h-title .c,.h-sub,.h-ctas')&&e.target.closest('[data-cursor]');
     const want=proj?'View more':lbl?lbl.dataset.cursor:null;
     if(want){if(mode!=='hover'||target!==want){mode='hover';mc.classList.add('hot');say(want,true);}}
     else if(mode==='hover'){mode='idle';mc.classList.remove('hot');say(IDLE[idle],true,nextIdle);}
@@ -1723,6 +1723,20 @@ function size(){const old=document.createElement('canvas');old.width=cv.width;ol
   dpr=Math.min(devicePixelRatio||1,2);W=hero.clientWidth;H=hero.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
   cx.setTransform(dpr,0,0,dpr,0,0);if(old.width)cx.drawImage(old,0,0,old.width/dpr,old.height/dpr);}
 size();addEventListener('resize',size);
+/* neutral zones: the header and calls to action stay clean — paint never sticks there */
+const NEUTRAL='.site-nav .logo,.site-nav .nav-links a,.site-nav .nav-r,.h-eyebrow,.h-title .ln,.h-sub,.h-ctas .btn,.h-spray';
+let zones=[],zt=0;
+function measure(){const hr=hero.getBoundingClientRect(),P=14;zones=[];
+  for(const el of document.querySelectorAll(NEUTRAL)){if(!hero.contains(el)&&!el.closest('.site-nav'))continue;
+    let rs;if(el.matches('.btn,.h-spray'))rs=[el.getBoundingClientRect()];else{const r=document.createRange();r.selectNodeContents(el);rs=[...r.getClientRects()];}
+    for(const q of rs)if(q.width&&q.height)zones.push({x:q.left-hr.left-P,y:q.top-hr.top-P,w:q.width+P*2,h:q.height+P*2});}
+  zt=performance.now();}
+function protect(){if(performance.now()-zt>500)measure();
+  cx.save();cx.globalCompositeOperation='destination-out';cx.fillStyle='#000';
+  for(const z of zones){cx.beginPath();cx.roundRect?cx.roundRect(z.x,z.y,z.w,z.h,16):cx.rect(z.x,z.y,z.w,z.h);cx.fill();}
+  cx.restore();}
+const inZone=(x,y)=>zones.some(z=>x>z.x&&x<z.x+z.w&&y>z.y&&y<z.y+z.h);
+window.__zones=()=>{measure();return zones;};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const g=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
 function puff(x,y,R,amt){
@@ -1754,6 +1768,7 @@ function tick(now){
     cx.beginPath();cx.moveTo(d.x,d.y);cx.lineTo(d.x+Math.sin(ny*.05)*.3,ny);cx.stroke();
     d.y=ny;d.v*=.992;d.w*=.9975;d.life-=dt/16;
     if(d.life<=0||d.v<.08||d.y>H){cx.fillStyle=`rgba(${r},${gg},${b},.95)`;cx.beginPath();cx.ellipse(d.x,d.y,d.w*.75,d.w*.95,0,0,7);cx.fill();drips.splice(i,1);}}
+  protect();
   if(down||drips.length)raf=requestAnimationFrame(tick);
 }
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick);};
@@ -1775,7 +1790,7 @@ window.__spray={puff:(x,y,n=1)=>{for(let i=0;i<n;i++)puff(x,y,30,1.15);},go};
 const hero=document.getElementById('hero'),can=document.getElementById('can'),root=document.documentElement;
 if(matchMedia('(pointer:fine)').matches){
   const HX=13,HY=14;let x=0,y=0,lx=0,lt=0,tilt=0,shown=false,spd=0,rat=0;
-  const ok=t=>t&&hero.contains(t)&&!t.closest('a,button,.hw,.pal,[contenteditable],.oc');
+  const ok=t=>t&&hero.contains(t)&&!t.closest('a,button,.hw,.pal,[contenteditable],.oc,.h-eyebrow,.h-title .c,.h-sub,.h-ctas');
   const show=v=>{if(v===shown)return;shown=v;root.classList.toggle('can-on',v);if(v){can.classList.remove('pop');void can.offsetWidth;can.classList.add('pop');}};
   addEventListener('pointermove',e=>{
     x=e.clientX;y=e.clientY;const now=e.timeStamp,dt=Math.max(1,now-lt),vx=(x-lx)/dt;lx=x;lt=now;
