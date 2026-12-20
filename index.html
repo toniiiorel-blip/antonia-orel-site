@@ -3,6 +3,39 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#ffffff" />
+<script>
+/* Set the scheme before first paint. Follow the OS until a choice is saved. */
+(()=>{
+  const root=document.documentElement,system=matchMedia('(prefers-color-scheme: dark)');
+  const key='antonia-orel-theme',bar=document.querySelector('meta[name="theme-color"]');
+  let preference;
+  try{preference=localStorage.getItem(key);}catch{}
+  function apply(){
+    const dark=preference==='dark'||(preference!=='light'&&system.matches);
+    root.dataset.theme=dark?'dark':'light';
+    bar.content=dark?'#121214':'#ffffff';
+    document.querySelectorAll('.theme-toggle').forEach(button=>{
+      button.setAttribute('aria-pressed',String(dark));
+      button.title=dark?'Switch to light mode':'Switch to dark mode';
+    });
+    window.dispatchEvent(new CustomEvent('portfolio-theme',{detail:{dark}}));
+  }
+  apply();
+  system.addEventListener('change',()=>{if(!preference)apply();});
+  addEventListener('storage',e=>{if(e.key===key||e.key===null){preference=e.newValue;apply();}});
+  document.addEventListener('DOMContentLoaded',()=>{
+    const button=document.querySelector('.theme-toggle');
+    document.querySelector('.mnav-top .nav-tools').prepend(button.cloneNode(true));
+    document.querySelectorAll('.theme-toggle').forEach(control=>control.addEventListener('click',()=>{
+      preference=root.dataset.theme==='dark'?'light':'dark';
+      try{localStorage.setItem(key,preference);}catch{}
+      apply();
+    }));
+    apply();
+  });
+})();
+</script>
 <title>Antonia Orel — Senior Brand Designer</title>
 <meta name="description" content="Antonia (Toni) Orel — senior brand designer in Tel Aviv. Brand identity, digital and 3D." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -47,7 +80,7 @@
     .nav-menu i::before,.nav-menu i::after{content:"";position:absolute;left:0;right:0;height:2px;border-radius:2px;background:currentColor}
     .nav-menu i::before{top:0}.nav-menu i::after{bottom:0}}
   /* mobile menu — Buck-style full-screen sheet with big stacked links */
-  .mnav{position:fixed;inset:0;z-index:400;background:#fff;color:var(--ink);display:flex;flex-direction:column;padding:16px var(--pad) calc(28px + env(safe-area-inset-bottom));
+  .mnav{position:fixed;inset:0;z-index:400;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:16px var(--pad) calc(28px + env(safe-area-inset-bottom));
     clip-path:inset(0 0 100% 0);transition:clip-path .5s cubic-bezier(.77,0,.175,1),visibility 0s .5s;visibility:hidden}
   .mnav[hidden]{display:none}
   .mnav.open{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .5s cubic-bezier(.77,0,.175,1)}
@@ -370,6 +403,58 @@
   @media (max-width:760px){.ft-grid,.ft-bottom{grid-template-columns:1fr}.ft-say,.ft-top{justify-self:start}.ft-info{margin-top:40px}}
   .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
   .reveal.in{opacity:1;transform:none}
+  /* Site-wide colour scheme. Project artwork retains its original colours. */
+  :root{color-scheme:light}
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#121214;--ink:#f6f5f8;--mute:#b5b3bc;--line:#353439;--soft:#222226;
+    --panel:#29292f;--raised:#39393f;--edge:rgba(255,255,255,.14);
+  }
+  .nav-tools{justify-self:end;display:flex;align-items:center;gap:18px}
+  .theme-toggle{position:relative;display:grid;place-items:center;width:40px;height:40px;flex:none;
+    margin:-12px -8px;border-radius:50%;color:inherit;transition:background-color .2s}
+  .theme-toggle svg{grid-area:1/1;width:21px;height:21px;transition:transform .32s,opacity .22s}
+  .theme-toggle .sun,[data-theme="dark"] .theme-toggle .moon{opacity:0;transform:rotate(-65deg) scale(.45)}
+  [data-theme="dark"] .theme-toggle .sun{opacity:1;transform:none}
+  .theme-toggle:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+  @media(hover:hover){.theme-toggle:hover{background:rgba(160,160,160,.24)}}
+  @media(min-width:761px) and (max-width:1030px){
+    nav.site-nav{gap:16px;padding-inline:4vw}
+    .nav-links{gap:16px}
+    .nav-tools{font-size:14px;gap:14px}
+  }
+  @media(max-width:760px){.nav-tools{gap:20px}}
+  @media(max-width:360px){nav.site-nav{gap:8px}.nav-tools{gap:12px}}
+  [data-theme="dark"] .hero{background:#19191e}
+  [data-theme="dark"] .hero .h-touch{color:var(--mute)}
+  [data-theme="dark"] .btn{--bg:var(--ink);--fg:#121214}
+  [data-theme="dark"] .btn.light{--bg:var(--panel);--fg:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
+  @media(hover:hover) and (pointer:fine){[data-theme="dark"] .btn:hover{color:#101014}}
+  [data-theme="dark"] .mc-tag{background:#27262e;color:var(--ink);box-shadow:0 0 0 1px var(--pink),0 5px 20px #0005}
+  [data-theme="dark"] .mc-caret{background:var(--pink)}
+  [data-theme="dark"] .can img{filter:drop-shadow(0 2px 5px #0009)}
+  [data-theme="dark"] .pal{background:rgba(40,39,46,.94);box-shadow:0 0 0 1px var(--edge),0 6px 20px #0004}
+  [data-theme="dark"] .pal [data-c]{box-shadow:inset 0 0 0 2px #29282e,0 0 0 1px #ffffff30}
+  [data-theme="dark"] .pal [data-c].on{box-shadow:inset 0 0 0 2px #24232a,0 0 0 2px var(--c)}
+  [data-theme="dark"] .pal [aria-label="Black"].on{box-shadow:inset 0 0 0 2px #29282e,0 0 0 2px #fafaff}
+  [data-theme="dark"] .pal button:focus-visible{outline-color:var(--ink)}
+  [data-theme="dark"] .pal .orbit{background:var(--raised);color:var(--ink)}
+  [data-theme="dark"] .pal .orbit:hover{background:var(--pink);color:#101014}
+  [data-theme="dark"] .pal .clr{background:var(--ink);color:#121214}
+  [data-theme="dark"] .controls .grp:not(.seg) button,
+  [data-theme="dark"] .controls .seg{background:var(--panel);color:#d8d7dd;box-shadow:none}
+  [data-theme="dark"] .controls .seg button{color:var(--mute)}
+  [data-theme="dark"] .controls .grp button:hover{background:var(--raised);color:var(--ink)}
+  [data-theme="dark"] .controls .grp button.on{background:var(--ink);color:var(--bg);box-shadow:none}
+  [data-theme="dark"] .lab-chip{background:rgba(35,35,40,.94)}
+  [data-theme="dark"] .lab-chip .ic,[data-theme="dark"] .lab-chip.c2 .bar{background:var(--raised)}
+  [data-theme="dark"] .logos svg{fill:#aaa9b1}
+  [data-theme="dark"] .logos li:hover svg{fill:var(--ink)}
+  [data-theme="dark"] .site-foot{background:#09090b;border-top:1px solid var(--line)}
+  [data-theme="dark"] .cs-head .h1{color:var(--ink)}
+  [data-theme="dark"] .case ::selection{color:var(--bg)}
+  .case.changing-scheme,.changing-scheme .cs-head{transition:none}
+
 </style>
 </head>
 <body>
@@ -377,11 +462,23 @@
 <nav class="site-nav">
   <a href="#top" class="logo">Antonia&nbsp;&nbsp;Orel</a>
   <div class="nav-links"><a href="#work" id="nav-works">Work</a><a href="#lab">Lab</a><a href="#about">About</a><a href="#contact">Contact</a></div>
-  <div class="nav-r"><span>Tel Aviv</span>&nbsp;&nbsp;<span id="clock">—</span></div>
-  <button class="nav-menu" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span>Menu</span><i></i></button>
+  <div class="nav-tools">
+    <div class="nav-r"><span>Tel Aviv</span>&nbsp;&nbsp;<span id="clock">—</span></div>
+    <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false">
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M20.94 14.45A9.3 9.3 0 0 1 9.55 3.06a9.4 9.4 0 1 0 11.39 11.39Z"/>
+        <path d="M17 1.25c.5 3.2 1.3 4 4.5 4.5-3.2.5-4 1.3-4.5 4.5-.5-3.2-1.3-4-4.5-4.5 3.2-.5 4-1.3 4.5-4.5Z"/>
+      </svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.35"/>
+        <path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.58 4.58l1.76 1.76m11.32 11.32 1.76 1.76M4.58 19.42l1.76-1.76M17.66 6.34l1.76-1.76"/>
+      </svg>
+    </button>
+    <button class="nav-menu" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span>Menu</span><i></i></button>
+  </div>
 </nav>
 <div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="mnav-top"><a href="#top" class="logo" data-close>Antonia&nbsp;&nbsp;Orel</a><button class="mnav-x" data-close aria-label="Close menu"><span>Close</span><i></i></button></div>
+  <div class="mnav-top"><a href="#top" class="logo" data-close>Antonia&nbsp;&nbsp;Orel</a><div class="nav-tools"><button class="mnav-x" data-close aria-label="Close menu"><span>Close</span><i></i></button></div></div>
   <nav class="mnav-links">
     <a href="#work" data-close><span>Work</span></a>
     <a href="#lab" data-close><span>Lab</span></a>
@@ -1337,10 +1434,28 @@ function tone(src){
 }
 function hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
   if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360;}return {h,s:s*100,l:l*100};}
+let currentTone;
+addEventListener('portfolio-theme',()=>{
+  if(!currentTone)return;
+  cs.classList.add('changing-scheme');
+  applyTone(currentTone);
+  void cs.offsetHeight;
+  cs.classList.remove('changing-scheme');
+});
 function applyTone(t){
   const el=document.getElementById('case');
   if(!t)t={h:330,s:70,l:60};                      /* monochrome cover: fall back to the site pink */
-  const h=Math.round(t.h),s=Math.min(Math.max(t.s,48),82),acc=`hsl(${h} ${s}% ${h>40&&h<190?34:46}%)`;   /* yellows/greens need a darker accent to read */
+  currentTone=t;
+  const h=Math.round(t.h),s=Math.min(Math.max(t.s,48),82);
+  if(document.documentElement.dataset.theme==='dark'){
+    el.style.setProperty('--pbg',`hsl(${h} 12% 8%)`);
+    el.style.setProperty('--pband',`hsl(${h} ${Math.min(36,s*.44)}% 15%)`);
+    el.style.setProperty('--pacc',`hsl(${h} ${s}% 77%)`);
+    el.style.setProperty('--pline',`hsl(${h} 20% 80% / .22)`);
+    el.style.setProperty('--pmute',`hsl(${h} 16% 77%)`);
+    return;
+  }
+  const acc=`hsl(${h} ${s}% ${h>40&&h<190?34:46}%)`;   /* yellows/greens need a darker accent to read */
   el.style.setProperty('--pbg',`hsl(${h} ${Math.min(t.s*.5,36)}% 97%)`);
   el.style.setProperty('--pband',`hsl(${h} ${Math.min(Math.max(t.s,40),72)}% ${h>40&&h<190?86:89}%)`);
   el.style.setProperty('--pacc',acc);
@@ -1516,7 +1631,7 @@ document.addEventListener('scroll',e=>{
 if(gl){
 const IMG='.thumb img,.cs-cover img,.cs-gal img,.lab-tile img,.about-photo img';
 const TXT='.ft-links a,.ft-info,.ft-say,.ft-bottom>span,.ft-soc,h1,h2,h3,p,.card-info,.controls,.lab-title,.lab-link,.about-side>span,.rowi,.talk,.sign,.irow,.cs-back,.cs-intro,.cs-meta4,.cs-story .lab,.cs-story .txt,.cs-pn a,.cs-end';
-const BOX='.site-foot,.thumb,.cs-cover,.cs-gal figure';
+const BOX='.site-foot,.cs-head,.thumb,.cs-cover,.cs-gal figure';
 const LINE='.rowi,.irow,.rows,.index,.cs-meta4,.cs-pn a,.cs-end';
 const RS=.5;            /* render scale of the lens buffer */
 let W=1,H=1,BW=1,BH=1,tdpr=1;
@@ -1625,6 +1740,11 @@ function build(){
 }
 /* anything that changes layout marks the snapshot stale */
 addEventListener('resize',()=>size());
+addEventListener('portfolio-theme',()=>{
+  for(const t of txtCache.values())gl.deleteTexture(t.tex);
+  txtCache.clear();dirty=true;
+  if(active)build();
+});
 addEventListener('hashchange',()=>{dirty=true;setTimeout(()=>{if(!active)build();},700);});
 document.addEventListener('click',()=>{dirty=true;},true);
 document.fonts&&document.fonts.ready.then(()=>{for(const t of txtCache.values())gl.deleteTexture(t.tex);txtCache.clear();dirty=true;});
@@ -1836,7 +1956,7 @@ function clayCat(hero, brush) {
     precision highp float;
     uniform sampler2D pigment,shadowMap;
     uniform vec4 fit;
-    uniform bool silhouette;
+    uniform bool silhouette,night;
     float penumbra(vec2 p, float radius){
       vec2 d=fit.xy*radius*.5;
       vec2 e=vec2(d.x,-d.y);
@@ -1875,7 +1995,17 @@ function clayCat(hero, brush) {
         float shadow=0.;
         if(all(lessThan(abs(offset),vec2(.76))))shadow=.165*penumbra(p,.12)+.08*penumbra(p,.058);
         vec3 base=vec3(228.,228.,230.)/255.;
+        if(night){
+          float pool=exp(-2.45*dot(offset,offset));
+          base=vec3(.087,.086,.103)+vec3(.152,.140,.176)*pool;
+          shadow*=2.3;
+        }
         vec3 matte=mix(base,ink.rgb/max(ink.a,.001),ink.a*.90);
+        if(night){
+          // A deeper black remains distinguishable from the graphite wall.
+          float darkInk=ink.a*(1.-smoothstep(.10,.20,max(ink.r,max(ink.g,ink.b))/max(.001,ink.a)));
+          matte=mix(matte,vec3(.019,.018,.026),darkInk);
+        }
         frag=vec4(matte*(1.-shadow*vec3(.97,1.,.89)),1.);
         return;
       }
@@ -1886,6 +2016,23 @@ function clayCat(hero, brush) {
       float soft=pow(max(0.,dot(N,normalize(vec3(-.22,.64,.74)))),9.);
       float light=.848+.146*diffuse+.042*soft+.073*rim-1.18*shade;
       vec3 clay=vec3(light,light,light+.011);
+      if(night){
+        // Graphite clay, a cool softbox above, and a pink kicker from the right.
+        float edge=pow(1.-abs(N.z),1.8);
+        float top=pow(max(0.,dot(N,normalize(vec3(-.42,.86,.32)))),5.);
+        float pink=pow(max(0.,dot(N,normalize(vec3(.96,.12,-.22)))),2.);
+        float bounce=pow(max(0.,dot(N,normalize(vec3(-.84,-.48,-.15)))),2.);
+        clay=vec3(.206,.204,.237)+vec3(.107,.108,.125)*diffuse;
+        clay+=vec3(.12,.132,.164)*top+vec3(.085,.084,.106)*soft;
+        clay+=vec3(.55,.142,.32)*pink+vec3(.16,.17,.32)*bounce;
+        clay+=vec3(.096,.099,.135)*edge;
+        // Give the pupil caps and nose a slightly softer satin reflection.
+        if(tex.y>=.75 && (mod(tex.x,.5)>.1245 || (tex.x>=.38 && tex.x<=.495))){
+          float glint=pow(max(0.,dot(N,normalize(vec3(-.38,.54,.8)))),32.);
+          clay+=vec3(.041,.038,.06)+vec3(.24,.21,.27)*glint;
+        }
+        clay*=exp(-5.6*shade);
+      }
       // The wet film has a raised edge and a tighter reflection than bare clay.
       float wet=smoothstep(.05,.93,ink.a);
       vec2 slope=vec2(dFdx(ink.a),dFdy(ink.a));
@@ -1898,6 +2045,10 @@ function clayCat(hero, brush) {
       float windowLight=exp(-18.*pow(abs(R.x+.42),2.)-5.*pow(abs(R.y-.67),2.));
       vec3 enamel=ink.rgb*max(.24,exposure)+wet*(.45*shine+.29*strip+.20*fresnel+.09*windowLight+.05*soft);
       enamel+=vec3(.095,.081,.070)*smoothstep(.09,.62,ink.a)*max(0.,-slope.y*1.7);
+      if(night){
+        enamel*=vec3(.94,.925,.996);
+        enamel+=wet*fresnel*vec3(.19,.06,.145);
+      }
       frag=vec4(clay*(1.-ink.a)+enamel,1.);
     }`);
   gl.linkProgram(program);
@@ -1925,6 +2076,8 @@ function clayCat(hero, brush) {
   }
   const size=matchMedia('(pointer:coarse)').matches?1024:2048;
   const skin=texture(size,size),skinF=target(skin),back=texture(size,size),backF=target(back);
+  const night=loc('night');
+  gl.uniform1i(night,+(document.documentElement.dataset.theme==='dark'));
   const silhouette=loc('silhouette');
   gl.uniform1i(loc('shadowMap'),2);
   const shadow=gl.createTexture();bind(shadow);
@@ -2066,7 +2219,7 @@ function clayCat(hero, brush) {
       const vx=cos(angle)*speed+side*85,vy=sin(angle)*speed-88;
       const r=1.05+4.7*sq(Math.random());
       const light=spritz.createRadialGradient(-.34*r,-.48*r,0,0,0,r);
-      light.addColorStop(0,'white');light.addColorStop(.29,colour);
+      light.addColorStop(0,document.documentElement.dataset.theme==='dark'?'#eeddf9':'white');light.addColorStop(.29,colour);
       light.addColorStop(.78,colour);light.addColorStop(1,colour+'aa');
       beads.push({x,y,vx,vy,r,light,born:now,life:.24+Math.random()*.36});
     }
@@ -2151,6 +2304,10 @@ function clayCat(hero, brush) {
     contact=false;
   }
   hero.classList.add("ready");resize();addEventListener('resize',resize);wake();
+  addEventListener('portfolio-theme',event=>{
+    gl.uniform1i(night,+event.detail.dark);
+    render(false);
+  });
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   return {
     begin(){
@@ -2186,11 +2343,11 @@ if(cat){hero.classList.add('ready');cv.style.display='none';}
 else {hero.classList.remove("ready");hero.querySelector('#clay').hidden=true;}
 addEventListener('blur',()=>{if(down)up();});
 /* neutral zones: the menu bar and the calls to action stay clean — paint never sticks there */
-const NEUTRAL='.site-nav .logo,.site-nav .nav-links a,.site-nav .nav-r,.site-nav .nav-menu,.h-ctas .btn,.h-spray';
+const NEUTRAL='.site-nav .logo,.site-nav .nav-links a,.site-nav .nav-r,.site-nav .theme-toggle,.site-nav .nav-menu,.h-ctas .btn,.h-spray';
 let zones=[],zt=0;
 function measure(){const hr=hero.getBoundingClientRect(),P=14;zones=[];
   for(const el of document.querySelectorAll(NEUTRAL)){if(!hero.contains(el)&&!el.closest('.site-nav'))continue;
-    let rs;if(el.matches('.btn,.h-spray'))rs=[el.getBoundingClientRect()];else{const r=document.createRange();r.selectNodeContents(el);rs=[...r.getClientRects()];}
+    let rs;if(el.matches('.btn,.h-spray,.theme-toggle'))rs=[el.getBoundingClientRect()];else{const r=document.createRange();r.selectNodeContents(el);rs=[...r.getClientRects()];}
     for(const q of rs)if(q.width&&q.height)zones.push({x:q.left-hr.left-P,y:q.top-hr.top-P,w:q.width+P*2,h:q.height+P*2});}
   zt=performance.now();}
 function protect(){if(performance.now()-zt>500)measure();
