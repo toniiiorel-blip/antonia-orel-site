@@ -150,6 +150,24 @@
   @media (prefers-reduced-motion:reduce){.hw,.h-title .c,.h-sub,.h-ctas,.h-me,.oc{animation:none!important;opacity:1;transform:none;filter:none}.hw>.fl,.vinyl{animation:none}}
   @media (max-width:900px){.hw.opt,.oc{display:none}.h-center{top:50%}}
 
+  /* spray can cursor */
+  .can{position:fixed;left:0;top:0;z-index:301;pointer-events:none;width:90px;height:100px;opacity:0;transition:opacity .15s ease}
+  html.can-on .can{opacity:1}
+  html.can-on .mc{opacity:0!important}
+  .can .rot{position:absolute;inset:0;transform-origin:42px 14px;transform:rotate(var(--tilt,0deg));transition:transform .12s ease-out}
+  .can .bob{position:absolute;inset:0;transform-origin:42px 14px}
+  .can img{position:absolute;inset:0;width:90px;height:100px;display:block}
+  .can .on{opacity:0}
+  .can.spray .off{opacity:0}.can.spray .on{opacity:1}
+  .can.spray .bob{animation:canshake .09s linear infinite alternate}
+  .can.spray .on{animation:canpoof .16s ease-in-out infinite alternate;transform-origin:13px 14px}
+  .can.rattle .bob{animation:canrattle .32s cubic-bezier(.36,.07,.19,.97)}
+  .can.pop .bob{animation:canpop .35s cubic-bezier(.23,1,.32,1)}
+  @keyframes canshake{from{transform:rotate(-2.5deg) translate(.5px,0) scale(.97)}to{transform:rotate(2deg) translate(-.5px,.5px) scale(.97)}}
+  @keyframes canpoof{from{transform:scale(.96)}to{transform:scale(1.05)}}
+  @keyframes canrattle{20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(4deg)}}
+  @keyframes canpop{from{transform:scale(.6) rotate(-20deg)}}
+  @media (prefers-reduced-motion:reduce){.can .bob,.can .on{animation:none!important}}
   /* spray layer + tools */
   #paint{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;display:block}
   .hero.spraying{cursor:none}
@@ -351,6 +369,7 @@
 <div class="prism" id="prism" aria-hidden="true"><i class="glow"></i><i class="rays"></i><i class="rays2"></i></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cblur" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur id="cblurG" stdDeviation="0 0"/></filter></svg>
+<div class="can" id="can" aria-hidden="true"><div class="rot"><div class="bob"><img class="off" src="img/cursor-can.png" alt=""><img class="on" src="img/cursor-can-spray.png" alt=""></div></div></div>
 <div class="mc" id="mc" aria-hidden="true">
   <div class="mc-body" id="mcbody">
     <div class="mc-ptr" id="mcptr">
@@ -1748,6 +1767,30 @@ hero.addEventListener('pointerup',up);hero.addEventListener('pointercancel',up);
 document.querySelectorAll('.pal [data-c]').forEach(b=>b.addEventListener('click',()=>{color=b.dataset.c;document.querySelectorAll('.pal [data-c]').forEach(o=>o.classList.toggle('on',o===b));}));
 document.getElementById('clean').addEventListener('click',()=>{cx.clearRect(0,0,W,H);drips.length=0;load.clear();});
 window.__spray={puff:(x,y,n=1)=>{for(let i=0;i<n;i++)puff(x,y,30,1.15);},go};
+}
+
+/* the cursor becomes a spray can over the hero: it tilts as you move, rattles when you shake it,
+   and hisses (shakes + puffs) while you spray. Paint lands where the little cloud is. */
+{
+const hero=document.getElementById('hero'),can=document.getElementById('can'),root=document.documentElement;
+if(matchMedia('(pointer:fine)').matches){
+  const HX=13,HY=14;let x=0,y=0,lx=0,lt=0,tilt=0,shown=false,spd=0,rat=0;
+  const ok=t=>t&&hero.contains(t)&&!t.closest('a,button,.hw,.pal,[contenteditable],.oc');
+  const show=v=>{if(v===shown)return;shown=v;root.classList.toggle('can-on',v);if(v){can.classList.remove('pop');void can.offsetWidth;can.classList.add('pop');}};
+  addEventListener('pointermove',e=>{
+    x=e.clientX;y=e.clientY;const now=e.timeStamp,dt=Math.max(1,now-lt),vx=(x-lx)/dt;lx=x;lt=now;
+    show(ok(e.target)||(can.classList.contains('spray')&&hero.contains(e.target)));
+    can.style.transform=`translate3d(${x-HX}px,${y-HY}px,0)`;
+    tilt=Math.max(-22,Math.min(22,vx*9));can.style.setProperty('--tilt',tilt.toFixed(1)+'deg');
+    spd=spd*.8+Math.abs(vx)*.2;
+    if(spd>2.4&&!can.classList.contains('spray')&&now-rat>500){rat=now;can.classList.remove('rattle');void can.offsetWidth;can.classList.add('rattle');}
+  },{passive:true});
+  setInterval(()=>{if(shown&&performance.now()-lt>90)can.style.setProperty('--tilt','0deg');},120);
+  hero.addEventListener('pointerleave',()=>{if(!can.classList.contains('spray'))show(false);});
+  hero.addEventListener('pointerdown',e=>{if(e.button===0&&ok(e.target))can.classList.add('spray');});
+  addEventListener('pointerup',()=>can.classList.remove('spray'));
+  addEventListener('blur',()=>can.classList.remove('spray'));
+}
 }
 </script>
 
