@@ -326,6 +326,10 @@
   .mc.scroll .mc-tag{top:52px;left:40px}
   .mc.scroll.flip .mc-tag{left:auto;right:40px}
   .mc-txt{display:inline-block;white-space:pre}
+  .cat-reply.mc-tag{z-index:6;pointer-events:none;translate:-50% -50%;transform-origin:center bottom;
+    transition:opacity .18s,transform .24s cubic-bezier(.2,.9,.3,1.55)}
+  .cat-reply:not(.speaking){opacity:0;transform:translateY(9px) scale(.82)}
+  @media(prefers-reduced-motion:reduce){.cat-reply .mc-caret{display:none}}
 
   .mc-caret{display:inline-block;width:2px;height:1.05em;margin-left:2px;background:#fff;border-radius:1px;animation:blink 1s steps(1) infinite;vertical-align:-2px}
   .mc-tag.typing .mc-caret{animation:none;opacity:1}
@@ -461,6 +465,7 @@
     </div>
 
     <canvas id="paint" aria-hidden="true"></canvas>
+    <div class="mc-tag cat-reply" aria-hidden="true"><span class="mc-txt"></span><span class="mc-caret"></span></div>
     <div class="h-spray">
       <span class="h-touch">Use two fingers to spray</span>
       <div class="pal" role="group" aria-label="Spray colour">
@@ -1960,7 +1965,7 @@ function clayCat(hero, brush) {
     centerX=w*(stacked?.5:.72);centerY=(h+top-bottom)*.5;
     gl.uniform4f(fit,2*radius/w,2*radius/h,stacked?0:.44,(bottom-top)/h);
     gl.deleteTexture(spray);
-    spray=texture(brush.width,brush.height);render();
+    spray=texture(brush.width,brush.height);render();placeReply();
   }
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
   const orbit=hero.querySelector('.orbit');
@@ -2022,11 +2027,11 @@ function clayCat(hero, brush) {
     const bob=.031*sin(t*1.84)*sway+.077*lift-.05*kick;
     gl.uniform4f(pose,tilt,bob,1-.115*lift-.057*kick,max(blink,.89*twitch));
     gl.uniform4f(detail,.36*leftFlick+.32*twitch,.40*rightFlick+.32*twitch,.048*lookX,.041*lookY);
-    render();scatter(now);
+    render();scatter(now);placeReply(bob,tilt);
     wake();
   }
   function rest(){
-    beads.length=0;scatter(performance.now());
+    dismiss();beads.length=0;scatter(performance.now());
     tx=ty=lookX=lookY=yaw=pitch=0;spinAt=hitAt=-1e5;clearTimeout(waitUntil);autoAt=pauseAt=0;
     gl.uniform4f(pose,0,0,1,0);gl.uniform4f(detail,0,0,0,0);render();
   }
@@ -2082,9 +2087,53 @@ function clayCat(hero, brush) {
       spritz.restore();needWipe=true;
     }
   }
+  // Reuse the cursor's pink label and typing caret, with independent timing.
+  const reply=hero.querySelector('.cat-reply'),words=reply.querySelector('.mc-txt');
+  const reactions=['That tickles!', 'Meow!', 'I’m art now.', 'Purrfect.', 'More, please!', 'Is it dry yet?'];
+  const pixel=new Uint8Array(4);
+  let letterTimer,hideTimer,nextReply=0,replyIndex=0,previous='',side=1;
+  function dismiss(){
+    clearTimeout(letterTimer);clearTimeout(hideTimer);
+    reply.classList.remove('speaking','typing');nextReply=0;
+  }
+  function placeReply(lift=0,roll=0){
+    if(!reply.classList.contains('speaking'))return;
+    const x=centerX+radius*(side*.55-.56*roll);
+    reply.style.left=max(88,min(hero.clientWidth-88,x))+'px';
+    reply.style.top=(centerY-radius*(.64+lift+side*.48*roll))+'px';
+  }
+  function react(x,y,a,b,now){
+    if(now<nextReply)return;
+    // Check the actual silhouette, including during a turn. Limit GPU reads on misses.
+    nextReply=now+65;
+    const old=gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,shadowF);
+    gl.readPixels(Math.floor(x*512/hero.clientWidth),511-Math.floor(y*512/hero.clientHeight),
+      1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,old);
+    if(!pixel[0])return;
+    const local=b>.51?'My ears!':b<-.16&&abs(a)>.45?'My whiskers!':'';
+    let phrase=local&&local!==previous?local:reactions[replyIndex++%reactions.length];
+    previous=phrase;side=a>0?-1:1;
+    nextReply=now+2120;
+    words.textContent='';
+    reply.classList.add('speaking','typing');
+    placeReply();
+    let i=reduce.matches?phrase.length:1;
+    function type(){
+      words.textContent=phrase.slice(0,i);
+      if(i<phrase.length){i++;letterTimer=setTimeout(type,36);}
+      else{
+        reply.classList.remove('typing');
+        hideTimer=setTimeout(()=>reply.classList.remove('speaking'),1250);
+      }
+    }
+    type();
+  }
   function impact(x,y,colour){
     const a=(x-centerX)/radius,b=(centerY-y)/radius;
     const onHead=sq(a/1.01)+sq((b+.19)/.755)<1 || sq((abs(a)-.55)/.37)+sq((b-.45)/.47)<1;
+    if(abs(a)<1.08&&abs(b)<1.1)react(x,y,a,b,performance.now());
     if(!onHead)return;
     burst(x,y,a,performance.now(),colour);
     if(!contact){
