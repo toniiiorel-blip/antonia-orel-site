@@ -272,6 +272,20 @@
   .lab-tile{position:relative;margin:0;aspect-ratio:4/5;border-radius:var(--rimg);overflow:hidden;background:var(--soft);isolation:isolate}
   .lab-tile img,.lab-tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .lab-tile video{opacity:0;transition:opacity .5s ease}
+  /* hover: the tile tilts toward the cursor, the picture leans in, a glossy light follows the pointer */
+  .lab-grid{perspective:1200px}
+  .lab-tile{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--ts,1));transition:transform .5s cubic-bezier(.23,1,.32,1);transform-style:preserve-3d;will-change:transform}
+  .lab-tile img,.lab-tile video{transform:scale(var(--is,1)) translate(var(--px,0px),var(--py,0px));transition:transform .6s cubic-bezier(.23,1,.32,1),opacity .5s ease}
+  .lab-tile::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .35s ease;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.34),rgba(255,255,255,.08) 35%,transparent 60%);mix-blend-mode:soft-light}
+  .lab-tile .lab-chip{transition:transform .5s cubic-bezier(.23,1,.32,1)}
+  @media (hover:hover) and (pointer:fine){
+    .lab-tile:hover{--ts:1.02;transition:transform .18s ease-out}
+    .lab-tile:hover{--is:1.08}
+    .lab-tile:hover::after{opacity:1}
+    .lab-tile:hover .lab-chip{transform:translate3d(calc(var(--px,0px) * -1.6),calc(var(--py,0px) * -1.6),40px)}
+    .lab-grid:hover .lab-tile:not(:hover) img,.lab-grid:hover .lab-tile:not(:hover) video{filter:saturate(.7) brightness(.96);transition:transform .6s cubic-bezier(.23,1,.32,1),filter .4s ease,opacity .5s ease}}
+  @media (prefers-reduced-motion:reduce){.lab-tile,.lab-tile img,.lab-tile video{transform:none!important}}
   .lab-tile video.ready{opacity:1}
   .lab-chip{position:absolute;z-index:2;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:16px;padding:12px 14px;color:var(--ink);line-height:1.2}
   .lab-chip small{display:block;color:var(--mute);font-size:16px}
@@ -1328,6 +1342,15 @@ $('labgrid').innerHTML=LABGRID.map(o=>{
     o.chip==='c2'?`<div class="lab-chip c2"><span>${o.t}</span><span class="bar"></span><small>${o.s}</small></div>`:
     o.chip==='c3'?`<div class="lab-chip c3">${o.t}</div>`:'';
   return `<figure class="lab-tile reveal"><img src="${LAB[o.i]}" alt="Lab experiment" crossorigin="anonymous" loading="lazy">${o.v?`<video muted loop playsinline preload="none" data-src="${o.v}"></video>`:''}${chip}</figure>`;}).join('');
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.querySelectorAll('#labgrid .lab-tile').forEach(t=>{
+    t.addEventListener('pointermove',e=>{const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      t.style.setProperty('--ry',((x-.5)*10).toFixed(2)+'deg');t.style.setProperty('--rx',((.5-y)*10).toFixed(2)+'deg');
+      t.style.setProperty('--mx',(x*100).toFixed(1)+'%');t.style.setProperty('--my',(y*100).toFixed(1)+'%');
+      t.style.setProperty('--px',((x-.5)*-14).toFixed(1)+'px');t.style.setProperty('--py',((y-.5)*-14).toFixed(1)+'px');});
+    t.addEventListener('pointerleave',()=>{['--rx','--ry','--px','--py'].forEach(k=>t.style.setProperty(k,k.startsWith('--r')?'0deg':'0px'));});
+  });
+}
 {const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
   if(e.isIntersecting){if(!v.src&&v.dataset.src){v.src=v.dataset.src;v.addEventListener('playing',()=>v.classList.add('ready'),{once:true});}v.play().catch(()=>{});}else v.pause();}),{rootMargin:'200px'});
  document.querySelectorAll('#labgrid video').forEach(v=>vio.observe(v));}
