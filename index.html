@@ -1458,7 +1458,7 @@ if(fine){
     mc.classList.toggle('link',!!e.target.closest('a,button'));
     if(mode==='chat'||mode==='sent'||scrolling)return;
     const proj=e.target.closest('.card,.irow,.cs-pn a');
-    const lbl=!e.target.closest('a,button,.hw,.pal,.h-eyebrow,.h-title .c,.h-sub,.h-ctas')&&e.target.closest('[data-cursor]');
+    const lbl=!e.target.closest('a,button,.hw,.pal')&&!(e.target.closest('#hero')&&window.__inZone&&__inZone(e.clientX,e.clientY))&&e.target.closest('[data-cursor]');
     const want=proj?'View more':lbl?lbl.dataset.cursor:null;
     if(want){if(mode!=='hover'||target!==want){mode='hover';mc.classList.add('hot');say(want,true);}}
     else if(mode==='hover'){mode='idle';mc.classList.remove('hot');say(IDLE[idle],true,nextIdle);}
@@ -1743,6 +1743,7 @@ function protect(){if(performance.now()-zt>500)measure();
   cx.restore();}
 const inZone=(x,y)=>zones.some(z=>x>z.x&&x<z.x+z.w&&y>z.y&&y<z.y+z.h);
 window.__zones=()=>{measure();return zones;};
+window.__inZone=(cx_,cy_)=>{if(performance.now()-zt>500)measure();const r=hero.getBoundingClientRect();return inZone(cx_-r.left,cy_-r.top);};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const g=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
 function puff(x,y,R,amt){
@@ -1781,6 +1782,7 @@ const go=()=>{if(!raf)raf=requestAnimationFrame(tick);};
 const pos=e=>{const r=hero.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
 hero.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.pointerType==='touch'||e.target.closest('a,button,.hw,.pal,[contenteditable]'))return;
+  {const p=pos(e);measure();if(inZone(p.x,p.y))return;}
   down=true;cur=pos(e);last=null;t0=0;hero.setPointerCapture(e.pointerId);hero.classList.add('spraying');e.preventDefault();go();});
 hero.addEventListener('pointermove',e=>{if(down)cur=pos(e);});
 const up=()=>{down=false;hero.classList.remove('spraying');};
@@ -1796,11 +1798,11 @@ window.__spray={puff:(x,y,n=1)=>{for(let i=0;i<n;i++)puff(x,y,30,1.15);},go};
 const hero=document.getElementById('hero'),can=document.getElementById('can'),root=document.documentElement;
 if(matchMedia('(pointer:fine)').matches){
   const HX=13,HY=14;let x=0,y=0,lx=0,lt=0,tilt=0,shown=false,spd=0,rat=0;
-  const ok=t=>t&&hero.contains(t)&&!t.closest('a,button,.hw,.pal,[contenteditable],.oc,.h-eyebrow,.h-title .c,.h-sub,.h-ctas');
-  const show=v=>{if(v===shown)return;shown=v;root.classList.toggle('can-on',v);if(v){can.classList.remove('pop');void can.offsetWidth;can.classList.add('pop');}};
+  const ok=(t,X,Y)=>t&&hero.contains(t)&&!t.closest('a,button,.hw,.pal,[contenteditable]')&&!(window.__inZone&&__inZone(X,Y));
+  let hidAt=0;const show=v=>{if(v===shown)return;shown=v;root.classList.toggle('can-on',v);if(!v)hidAt=performance.now();else if(performance.now()-hidAt>700){can.classList.remove('pop');void can.offsetWidth;can.classList.add('pop');}};
   addEventListener('pointermove',e=>{
     x=e.clientX;y=e.clientY;const now=e.timeStamp,dt=Math.max(1,now-lt),vx=(x-lx)/dt;lx=x;lt=now;
-    show(ok(e.target)||(can.classList.contains('spray')&&hero.contains(e.target)));
+    show(ok(e.target,x,y)||(can.classList.contains('spray')&&hero.contains(e.target)));
     can.style.transform=`translate3d(${x-HX}px,${y-HY}px,0)`;
     tilt=Math.max(-22,Math.min(22,vx*9));can.style.setProperty('--tilt',tilt.toFixed(1)+'deg');
     spd=spd*.8+Math.abs(vx)*.2;
@@ -1808,7 +1810,7 @@ if(matchMedia('(pointer:fine)').matches){
   },{passive:true});
   setInterval(()=>{if(shown&&performance.now()-lt>90)can.style.setProperty('--tilt','0deg');},120);
   hero.addEventListener('pointerleave',()=>{if(!can.classList.contains('spray'))show(false);});
-  hero.addEventListener('pointerdown',e=>{if(e.button===0&&ok(e.target))can.classList.add('spray');});
+  hero.addEventListener('pointerdown',e=>{if(e.button===0&&ok(e.target,e.clientX,e.clientY))can.classList.add('spray');});
   addEventListener('pointerup',()=>can.classList.remove('spray'));
   addEventListener('blur',()=>can.classList.remove('spray'));
 }
