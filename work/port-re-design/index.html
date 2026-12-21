@@ -53,6 +53,14 @@ h1{font-size:clamp(40px,6vw,64px);line-height:1.02;font-weight:500;letter-spacin
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding:32px var(--pad) 120px;border-top:1px solid var(--line);color:var(--mute)}
 footer nav{display:flex;gap:20px}footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 :focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:4px}
+@view-transition{navigation:auto}
+.back{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;margin:0 0 28px;border-radius:20px;border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .2s ease,background-color .2s ease}
+.back svg{width:18px;height:18px;transition:transform .3s cubic-bezier(.23,1,.32,1)}
+.back:active{scale:.96}
+@media (hover:hover) and (pointer:fine){.back:hover{border-color:color-mix(in srgb,var(--pink) 60%,transparent)}.back:hover svg{transform:translateX(-3px)}}
+main.out{animation:pg-out .26s cubic-bezier(.77,0,.175,1) forwards}
+@keyframes pg-out{to{opacity:0;transform:translateX(24px)}}
+@media (prefers-reduced-motion:reduce){main.out{animation:pg-fade .2s ease-out forwards}@keyframes pg-fade{to{opacity:0}}}
 @media (max-width:800px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr 1fr}.nav ul{gap:16px}}
 @media (max-width:520px){.grid{grid-template-columns:1fr}.nav ul li:nth-child(3){display:none}}</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "CreativeWork", "@id": "https://antonia-orel.com/work/port-re-design/#work", "name": "Port Re-Design", "headline": "Port Re-Design", "url": "https://antonia-orel.com/work/port-re-design/", "description": "A redesign for Port’s developer portal: soft white 3D blocks, gentle colour pops and a lot of breathing room. Developer tools can feel cold, so the visual language turns every capability into a small, tactile object on a calm white stage. Self-healing incidents, autonomous tickets and smart resources each get their own little sculpture. The result is a site that explains complex features at a glance and feels genuinely nice to explore.", "genre": "Web design", "keywords": "Web Design", "image": ["https://antonia-orel.com/img/fs8Jf0edIs4gDZ1kEISuPPZTnQ.webp", "https://antonia-orel.com/img/pxUDxMeLX3fyORIl39OwtaqTXTo.webp", "https://antonia-orel.com/img/qD6cWCL7nwtB4VevpIm99IBSyE.webp", "https://antonia-orel.com/img/c1n7JzBqs3qjM8X1fMDY1F8Wg.webp", "https://antonia-orel.com/img/nVVT7yHpdPNqwSpoOJF3TmbUo.webp", "https://antonia-orel.com/img/k7KaC3cCVmksqxpiRbRHH4VHGy4.webp"], "creator": {"@id": "https://antonia-orel.com/#toni"}, "author": {"@id": "https://antonia-orel.com/#toni"}, "sourceOrganization": {"@type": "Organization", "name": "Port"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://antonia-orel.com/"}, {"@type": "ListItem", "position": 2, "name": "Work", "item": "https://antonia-orel.com/work/"}, {"@type": "ListItem", "position": 3, "name": "Port Re-Design", "item": "https://antonia-orel.com/work/port-re-design/"}]}, {"@type": "Person", "@id": "https://antonia-orel.com/#toni", "name": "Antonia Orel", "alternateName": "Toni Orel", "jobTitle": "Senior brand & marketing designer", "url": "https://antonia-orel.com/", "image": "https://antonia-orel.com/img/toni.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Tel Aviv", "addressCountry": "IL"}, "sameAs": ["https://www.linkedin.com/in/tony-orel/", "https://www.instagram.com/theonlyantonia/"]}]}</script>
@@ -61,6 +69,7 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none}footer a:hover{co
 <header class="nav"><a class="me" href="/">Antonia Orel</a>
 <nav aria-label="Main"><ul><li><a href="/work/">Work</a></li><li><a href="/#about">About</a></li><li><a href="/tonijam.html">ToniJam</a></li><li><a href="/#hello">Contact</a></li></ul></nav></header>
 <main>
+<a class="back" href="/work/" data-back><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
 <ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/work/">Work</a></li><li>Web</li></ol>
 <article>
 <h1>Port Re-Design</h1>
@@ -78,5 +87,16 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none}footer a:hover{co
 <nav aria-label="Social"><a href="https://www.linkedin.com/in/tony-orel/" rel="me">LinkedIn</a><a href="https://www.instagram.com/theonlyantonia/" rel="me">Instagram</a><a href="/cv/Antonia-Orel-CV-2026.pdf">CV</a></nav></footer>
 <link rel="stylesheet" href="/chat/chat.css" />
 <script src="/chat/chat.js" defer></script>
+<script>
+/* Back returns to the exact page and scroll position the visitor came from; falls back to the work index */
+document.querySelector('[data-back]')?.addEventListener('click',e=>{
+  let same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin;}catch(_){}
+  if(!same||history.length<2||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  e.preventDefault();const m=document.querySelector('main');m.classList.add('out');
+  setTimeout(()=>history.back(),matchMedia('(prefers-reduced-motion: reduce)').matches?120:240);
+});
+addEventListener('pageshow',e=>{if(e.persisted)document.querySelector('main')?.classList.remove('out');});
+</script>
+
 </body>
 </html>

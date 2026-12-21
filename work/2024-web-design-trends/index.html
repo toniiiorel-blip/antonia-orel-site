@@ -53,6 +53,14 @@ h1{font-size:clamp(40px,6vw,64px);line-height:1.02;font-weight:500;letter-spacin
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding:32px var(--pad) 120px;border-top:1px solid var(--line);color:var(--mute)}
 footer nav{display:flex;gap:20px}footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 :focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:4px}
+@view-transition{navigation:auto}
+.back{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;margin:0 0 28px;border-radius:20px;border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .2s ease,background-color .2s ease}
+.back svg{width:18px;height:18px;transition:transform .3s cubic-bezier(.23,1,.32,1)}
+.back:active{scale:.96}
+@media (hover:hover) and (pointer:fine){.back:hover{border-color:color-mix(in srgb,var(--pink) 60%,transparent)}.back:hover svg{transform:translateX(-3px)}}
+main.out{animation:pg-out .26s cubic-bezier(.77,0,.175,1) forwards}
+@keyframes pg-out{to{opacity:0;transform:translateX(24px)}}
+@media (prefers-reduced-motion:reduce){main.out{animation:pg-fade .2s ease-out forwards}@keyframes pg-fade{to{opacity:0}}}
 @media (max-width:800px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr 1fr}.nav ul{gap:16px}}
 @media (max-width:520px){.grid{grid-template-columns:1fr}.nav ul li:nth-child(3){display:none}}</style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "CreativeWork", "@id": "https://antonia-orel.com/work/2024-web-design-trends/#work", "name": "2024 Web Design Trends", "headline": "2024 Web Design Trends", "url": "https://antonia-orel.com/work/2024-web-design-trends/", "description": "A huge body of imagery celebrating the web design trends of 2024. Loud, glossy and a lot of fun. Closing 2023 and welcoming the year ahead was a big team effort. These are the designs I created: chrome portraits, playful 3D creatures and editorial layouts in candy colours. Each visual captures a trend while still feeling like part of one bright family.", "genre": "Web design", "keywords": "Art Direction, Motion, Web Design", "image": ["https://antonia-orel.com/img/2GmP4e2mGwCAIFuYXw1fbTlmL0.webp", "https://antonia-orel.com/img/AGIS2emc1wKYMB97oaasnxRnhw.webp", "https://antonia-orel.com/img/rpiGW0NUWzVzbsamTC8kB9zV0s.webp", "https://antonia-orel.com/img/kVl5FLsnCNGWs0yU30lMWqQOBI.webp"], "dateCreated": "2024", "creator": {"@id": "https://antonia-orel.com/#toni"}, "author": {"@id": "https://antonia-orel.com/#toni"}, "sourceOrganization": {"@type": "Organization", "name": "Wix Studio"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://antonia-orel.com/"}, {"@type": "ListItem", "position": 2, "name": "Work", "item": "https://antonia-orel.com/work/"}, {"@type": "ListItem", "position": 3, "name": "2024 Web Design Trends", "item": "https://antonia-orel.com/work/2024-web-design-trends/"}]}, {"@type": "Person", "@id": "https://antonia-orel.com/#toni", "name": "Antonia Orel", "alternateName": "Toni Orel", "jobTitle": "Senior brand & marketing designer", "url": "https://antonia-orel.com/", "image": "https://antonia-orel.com/img/toni.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Tel Aviv", "addressCountry": "IL"}, "sameAs": ["https://www.linkedin.com/in/tony-orel/", "https://www.instagram.com/theonlyantonia/"]}]}</script>
@@ -61,6 +69,7 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none}footer a:hover{co
 <header class="nav"><a class="me" href="/">Antonia Orel</a>
 <nav aria-label="Main"><ul><li><a href="/work/">Work</a></li><li><a href="/#about">About</a></li><li><a href="/tonijam.html">ToniJam</a></li><li><a href="/#hello">Contact</a></li></ul></nav></header>
 <main>
+<a class="back" href="/work/" data-back><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</a>
 <ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/work/">Work</a></li><li>Web</li></ol>
 <article>
 <h1>2024 Web Design Trends</h1>
@@ -78,5 +87,16 @@ footer nav{display:flex;gap:20px}footer a{text-decoration:none}footer a:hover{co
 <nav aria-label="Social"><a href="https://www.linkedin.com/in/tony-orel/" rel="me">LinkedIn</a><a href="https://www.instagram.com/theonlyantonia/" rel="me">Instagram</a><a href="/cv/Antonia-Orel-CV-2026.pdf">CV</a></nav></footer>
 <link rel="stylesheet" href="/chat/chat.css" />
 <script src="/chat/chat.js" defer></script>
+<script>
+/* Back returns to the exact page and scroll position the visitor came from; falls back to the work index */
+document.querySelector('[data-back]')?.addEventListener('click',e=>{
+  let same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin;}catch(_){}
+  if(!same||history.length<2||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  e.preventDefault();const m=document.querySelector('main');m.classList.add('out');
+  setTimeout(()=>history.back(),matchMedia('(prefers-reduced-motion: reduce)').matches?120:240);
+});
+addEventListener('pageshow',e=>{if(e.persisted)document.querySelector('main')?.classList.remove('out');});
+</script>
+
 </body>
 </html>

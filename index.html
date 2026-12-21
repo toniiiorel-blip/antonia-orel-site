@@ -929,6 +929,25 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
   .card:hover .thumb img,.btn:hover .ch{transform:none}
   .card:hover .h4,.irow:hover .h4{translate:none}
 }
+
+/* ===== case: floating back button + return flight ===== */
+.cs-return{position:fixed;z-index:3;top:76px;left:var(--pad);display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border-radius:20px;
+  border:1px solid var(--pline);background:color-mix(in srgb,var(--pbg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  color:#141414;font:inherit;font-size:16px;line-height:1;letter-spacing:-.01em;cursor:pointer;
+  opacity:0;translate:-12px 0;transition:opacity .3s cubic-bezier(.23,1,.32,1),translate .45s cubic-bezier(.23,1,.32,1),background-color .2s ease,border-color .2s ease}
+.cs-return svg{width:18px;height:18px;flex:none;transition:transform .3s cubic-bezier(.23,1,.32,1)}
+.case.open:not(.entering) .cs-return{opacity:1;translate:0 0;transition-delay:.35s,.35s,0s,0s}
+.case.leaving .cs-return{opacity:0;transition-delay:0s}
+.cs-return:active{scale:.96}
+@media (hover:hover) and (pointer:fine){.cs-return:hover{background:var(--pbg);border-color:color-mix(in srgb,var(--pacc) 60%,transparent)}.cs-return:hover svg{transform:translateX(-3px)}}
+.cs-return:focus-visible{outline:2px solid var(--pacc);outline-offset:3px}
+.cs-head{padding-top:calc(clamp(106px,8.2vw,148px) + 28px)}
+@media (max-width:760px){.cs-return{top:64px;height:40px;padding:0 14px 0 10px}}
+.case.leaving{transition:none!important;pointer-events:none}
+.ret-fly{position:fixed;inset:0;z-index:60;pointer-events:none;perspective:1400px}
+.ret-card{position:absolute;overflow:hidden;border-radius:var(--rimg);transform-style:preserve-3d;will-change:transform,left,top,width,height;background:var(--soft)}
+.ret-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb.ret-wait img,.thumb.ret-wait video{visibility:hidden}
 </style>
 </head>
 <body>
@@ -1249,7 +1268,7 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
   </section>
 </div>
 
-<div class="case" id="case" role="dialog" aria-labelledby="case-title"><div class="cs" id="cs"></div></div>
+<div class="case" id="case" role="dialog" aria-labelledby="case-title"><button class="cs-return" id="csReturn" type="button" aria-label="Back to where you were"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back</span></button><div class="cs" id="cs"></div></div>
 
 <script>
 /* ============ EDIT YOUR PROJECTS HERE ============
@@ -2870,6 +2889,7 @@ function clearStudies(){
 /* remember where a project was opened from, for the cinematic entry */
 let cineFrom=null;
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#p/"],a[data-p]');if(!a)return;
+  if(!document.getElementById('case').classList.contains('open'))pendingHash=/^#p\//.test(location.hash)?'':location.hash;
   const img=a.querySelector('.thumb img, img');const r=img?img.getBoundingClientRect():null;
   cineFrom={t:performance.now(),x:e.clientX,y:e.clientY,rect:r&&r.width>20&&r.bottom>0&&r.top<innerHeight?{x:r.left,y:r.top,w:r.width,h:r.height}:null,src:img?(img.currentSrc||img.src):null};},true);
 function cinema(){
@@ -2909,8 +2929,9 @@ function cinema(){
   /* safety: never leave the overlay up */
   setTimeout(()=>{if(ov.isConnected||flyL?.isConnected){ov.remove();flyL?.remove();cs.classList.remove('entering','cine-wait');}},2600);
 }
+let backY=0,backHash='',pendingHash='';
 function openCase(i){
-  if(!cs.classList.contains('open'))origin=document.activeElement;
+  if(!cs.classList.contains('open')){origin=document.activeElement;backY=scrollY;backHash=pendingHash;pendingHash='';}
   clearStudies();prev.classList.remove('show');
   $('top').inert=$('contact').inert=true;
   const p=PROJECTS[i],n=PROJECTS.length,pv=(i-1+n)%n,nx=(i+1)%n;
@@ -2919,7 +2940,6 @@ function openCase(i){
   const rest=[lead.slice(intro.length).trim(),...paragraphs].filter(Boolean);
   const gal=p.imgs.slice(1);
   csIn.innerHTML=`<div class="cs-head">
-    <a class="cs-back" href="#work">All work</a>
     <h1 id="case-title" class="h1 cs-title" tabindex="-1">${p.title}</h1>
     ${intro?`<p class="cs-intro">${intro}</p>`:''}
     <div class="cs-meta4">
@@ -2946,18 +2966,68 @@ function openCase(i){
   watch(csIn);studio.play();playLab();
   document.dispatchEvent(new Event('portfolio-view'));
 }
-function closeCase(){
-  clearStudies();cs.classList.remove('open');document.body.style.overflow='';
+function closeCase(toEl){
+  const fly=!toEl&&!cs.classList.contains('leaving')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(fly){goBack(true);return;}
+  clearStudies();cs.classList.remove('open','leaving');document.body.style.overflow='';
+  if(toEl)toEl.scrollIntoView({behavior:'instant'});else scrollTo({top:backY,behavior:'instant'});
   $('top').inert=$('contact').inert=false;
   if(origin?.matches('.card,.irow'))origin.focus({preventScroll:true});
   playLab();
   document.dispatchEvent(new Event('portfolio-view'));
 }
-function route(){const m=location.hash.match(/^#p\/(\d+)$/);if(m&&PROJECTS[+m[1]])openCase(+m[1]);else if(cs.classList.contains('open'))closeCase();}
+/* Back: return to the exact spot the reader came from, with the entry flight played in reverse */
+let leaving=false;
+function goBack(fromRoute){
+  if(leaving)return;leaving=true;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const m=location.hash.match(/^#p\/(\d+)$/),cur=m?+m[1]:-1;
+  if(!fromRoute){history.replaceState(null,'',location.pathname+location.search+(backHash||''));}
+  /* measure the cover where the reader sees it now */
+  const cov=csIn.querySelector('.cs-cover');const cr=cov?cov.getBoundingClientRect():null;
+  const src=cov?.querySelector('img')?.currentSrc||cov?.querySelector('img')?.src||'';
+  /* put the page back exactly where it was, under the case layer */
+  document.body.style.overflow='';scrollTo({top:backY,behavior:'instant'});
+  const card=document.querySelector(`#grid .card[data-p="${cur}"]:not(.hide)`)||document.querySelector(`#index .irow[data-p="${cur}"]`);
+  const thumb=card?.querySelector('.thumb');let tr=thumb?thumb.getBoundingClientRect():null;
+  if(tr&&(tr.bottom<0||tr.top>innerHeight||!tr.width))tr=null;
+  const finish=()=>{clearStudies();cs.classList.remove('open','leaving');cs.style.clipPath='';$('top').inert=$('contact').inert=false;
+    document.body.style.overflow='';scrollTo({top:backY,behavior:'instant'});
+    if(origin?.matches('.card,.irow'))origin.focus({preventScroll:true});playLab();document.dispatchEvent(new Event('portfolio-view'));leaving=false;};
+  if(reduce){cs.classList.add('leaving');cs.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out'}).onfinish=finish;return;}
+  cs.classList.add('leaving');
+  const ease='cubic-bezier(.77,0,.175,1)';
+  const cx=tr?tr.left+tr.width/2:innerWidth/2,cy=tr?tr.top+tr.height/2:innerHeight/2;
+  const R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+40;
+  let flyL=null,fl=null;
+  if(tr&&cr&&src&&cr.bottom>0&&cr.top<innerHeight){
+    const F={x:cr.left,y:Math.max(cr.top,-cr.height*.5),w:cr.width,h:Math.min(cr.height,innerHeight)},T={x:tr.left,y:tr.top,w:tr.width,h:tr.height};
+    flyL=document.createElement('div');flyL.className='ret-fly';flyL.setAttribute('aria-hidden','true');
+    const c=document.createElement('div');c.className='ret-card';c.innerHTML=`<img src="${src}" alt="">`;
+    Object.assign(c.style,{left:F.x+'px',top:F.y+'px',width:F.w+'px',height:F.h+'px'});flyL.appendChild(c);document.body.appendChild(flyL);
+    thumb.classList.add('ret-wait');
+    const mid={x:(F.x+T.x)/2,y:Math.min(F.y,T.y)-30,w:(F.w+T.w)/2,h:(F.h+T.h)/2};
+    fl=c.animate([
+      {left:F.x+'px',top:F.y+'px',width:F.w+'px',height:F.h+'px',borderRadius:'16px',transform:'translateZ(0) rotateX(0) rotateY(0)'},
+      {left:mid.x+'px',top:mid.y+'px',width:mid.w+'px',height:mid.h+'px',transform:'translateZ(180px) rotateX(10deg) rotateY(-10deg) rotateZ(-1.5deg)',offset:.5},
+      {left:T.x+'px',top:T.y+'px',width:T.w+'px',height:T.h+'px',borderRadius:'16px',transform:'translateZ(0) rotateX(0) rotateY(0)'}],
+      {duration:820,easing:ease,fill:'forwards'});
+  }
+  /* the case layer folds away into the card it came from */
+  cs.animate([{clipPath:`circle(${R}px at ${cx}px ${cy}px)`,opacity:1},{opacity:1,offset:.55},{clipPath:`circle(0px at ${cx}px ${cy}px)`,opacity:0}],{duration:640,easing:ease,fill:'forwards'});
+  const land=()=>{thumb?.classList.remove('ret-wait');
+    if(flyL)flyL.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'}).onfinish=()=>flyL.remove();
+    cs.getAnimations().forEach(a=>a.cancel());finish();
+    card?.animate([{transform:'scale(.985)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.23,1,.32,1)'});};
+  if(fl)fl.onfinish=land;else setTimeout(land,700);
+  setTimeout(()=>{if(cs.classList.contains('leaving')){flyL?.remove();thumb?.classList.remove('ret-wait');cs.getAnimations().forEach(a=>a.cancel());finish();}},1800);
+}
+document.getElementById('csReturn').addEventListener('click',()=>goBack(false));
+function route(){const m=location.hash.match(/^#p\/(\d+)$/);if(m&&PROJECTS[+m[1]])openCase(+m[1]);else if(cs.classList.contains('open')){let t=null;try{t=location.hash&&location.hash!==backHash?document.querySelector(location.hash):null;}catch(e){}closeCase(t);}}
 addEventListener('hashchange',route);
 /* cards link to real, crawlable project pages; a plain click still opens the in-page case view */
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-p]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();location.hash='#p/'+a.dataset.p;});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.documentElement.classList.contains('menu-open')&&cs.classList.contains('open'))location.hash='work';});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.documentElement.classList.contains('menu-open')&&cs.classList.contains('open')&&!document.documentElement.classList.contains('hello-open'))goBack(false);});
 route();
 }
 
