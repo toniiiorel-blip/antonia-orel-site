@@ -2789,7 +2789,7 @@ if(f){
     const data={name:f.name.value.trim(),company:f.company.value.trim()||'—',email:f.email.value.trim(),looking_for:picked('looking_for')||'—',budget:picked('budget')||'—',timeline:picked('timeline')||'—',message:f.message.value.trim()||'—',
       _subject:`[Portfolio] New brief from ${f.name.value.trim()}${f.company.value.trim()?' · '+f.company.value.trim():''}`,_template:'table',_captcha:'false',_replyto:f.email.value.trim()};
     f.classList.add('sending');
-    try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
+    try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});
       const j=await r.json().catch(()=>({}));
       if(!r.ok||j.success==='false'||j.success===false)throw new Error(j.message||'failed');
       $('brief-done').hidden=false;f.classList.add('done');f.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});

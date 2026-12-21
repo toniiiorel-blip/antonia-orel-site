@@ -294,7 +294,7 @@
     const t = document.createElement('div'); t.className = 'mt-typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); scroll(); stage('think');
     let ok = false;
     try {
-      const r = await fetch(ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'},
+      const r = await fetch(ENDPOINT, { method:'POST', signal: AbortSignal.timeout(12000), headers:{'Content-Type':'application/json', Accept:'application/json'},
         body: JSON.stringify({
           _subject: `[Portfolio] Call request from ${S.name}${S.brand ? ' (' + S.brand + ')' : ''}`,
           _replyto: S.email, _template:'table', _captcha:'false', source:'Mini Toni chat',
