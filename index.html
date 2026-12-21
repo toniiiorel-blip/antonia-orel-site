@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#ffffff" />
 <script>
+/* A real refresh starts fresh: top of the page, no open project or section anchor. Links, back and forward keep their place. */
+(()=>{const nav=performance.getEntriesByType('navigation')[0];if(!nav||nav.type!=='reload')return;
+  history.scrollRestoration='manual';
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+  const top=()=>scrollTo(0,0);top();document.addEventListener('DOMContentLoaded',top);
+  addEventListener('load',()=>{top();requestAnimationFrame(()=>{top();history.scrollRestoration='auto';});});})();
+</script>
+<script>
 /* Set the scheme before first paint. The site opens in the visitor's system theme (dark or light).
    A manual switch holds only for the current visit, and a change of the system theme always wins. */
 (()=>{

@@ -118,6 +118,7 @@ def shell(title, desc, canon, body, ld, og_img, depth):
 <meta name="theme-color" content="#ffffff" />
 <link rel="preload" href="/fonts/mabry-light-pro.woff" as="font" type="font/woff" crossorigin />
 <style>{CSS}</style>
+<script>(()=>{{const n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'){{history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',()=>{{scrollTo(0,0);history.scrollRestoration='auto';}});}}}})();</script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
