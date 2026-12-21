@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#ffffff" />
 <script>
-/* Set the scheme before first paint. Follow the OS until a choice is saved. */
+/* Set the scheme before first paint. The site opens in the visitor's system theme (dark or light).
+   A manual switch holds only for the current visit, and a change of the system theme always wins. */
 (()=>{
   const root=document.documentElement,system=matchMedia('(prefers-color-scheme: dark)');
   const key='antonia-orel-theme',bar=document.querySelector('meta[name="theme-color"]');
   const pinkKey=key+'-pink';
   let preference,pink=false;
-  try{preference=localStorage.getItem(key);pink=localStorage.getItem(pinkKey)==='on';}catch{}
+  try{localStorage.removeItem(key);localStorage.removeItem(pinkKey);}catch{}   /* drop choices saved forever by older versions */
+  try{preference=sessionStorage.getItem(key);pink=sessionStorage.getItem(pinkKey)==='on';}catch{}
   function apply(){
     const dark=!pink&&(preference==='dark'||(preference!=='light'&&system.matches));
     root.dataset.theme=pink?'pink':dark?'dark':'light';
@@ -27,7 +29,7 @@
     window.dispatchEvent(new CustomEvent('portfolio-theme',{detail:{dark,pink}}));
   }
   apply();
-  system.addEventListener('change',()=>{if(!preference)apply();});
+  system.addEventListener('change',()=>{preference=null;pink=false;try{sessionStorage.removeItem(key);sessionStorage.removeItem(pinkKey);}catch{}apply();});
   addEventListener('storage',e=>{
     if(e.key===key||e.key===null)preference=e.newValue;
     else if(e.key!==pinkKey)return;
@@ -42,9 +44,9 @@
       else{
         preference=root.dataset.theme==='dark'?'light':'dark';
         pink=false;
-        try{localStorage.setItem(key,preference);}catch{}
+        try{sessionStorage.setItem(key,preference);}catch{}
       }
-      try{localStorage.setItem(pinkKey,pink?'on':'off');}catch{}
+      try{sessionStorage.setItem(pinkKey,pink?'on':'off');}catch{}
       apply();
     }));
     apply();

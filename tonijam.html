@@ -672,7 +672,7 @@ stage.addEventListener('dblclick',e=>{if(editing)return;const el=e.target.closes
 const root=document.documentElement,dark=matchMedia('(prefers-color-scheme:dark)');
 function matchTheme(){
   let theme=dark.matches?'dark':'light';
-  try{theme=localStorage.getItem('antonia-orel-theme-pink')==='on'?'pink':localStorage.getItem('antonia-orel-theme')||theme;}catch{}
+  try{theme=sessionStorage.getItem('antonia-orel-theme-pink')==='on'?'pink':sessionStorage.getItem('antonia-orel-theme')||theme;}catch{}
   root.dataset.theme=theme;
 }
 matchTheme();addEventListener('storage',matchTheme);dark.addEventListener('change',matchTheme);
