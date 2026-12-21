@@ -163,7 +163,7 @@
   .hero:not(.ready) .h-copy{left:50%;top:50%;transform:translate(-50%,-50%);width:100%;text-align:center}
   .hero:not(.ready) .h-ctas{justify-content:center}
   /* spray can cursor */
-  .can{position:fixed;left:0;top:0;z-index:301;pointer-events:none;width:90px;height:100px;opacity:0;transition:opacity .15s ease}
+  .can{position:fixed;left:0;top:0;z-index:1001;pointer-events:none;width:90px;height:100px;opacity:0;transition:opacity .15s ease}
   html.can-on .can{opacity:1}
   html.can-on .mc{opacity:0!important}
   .can .rot{position:absolute;inset:0;transform-origin:42px 14px;transform:rotate(var(--tilt,0deg));transition:transform .12s ease-out}
@@ -418,7 +418,7 @@
   /* multiplayer-style cursor */
   :root{--pink:#ff4fa8}
   @media (hover:hover) and (pointer:fine){html,body,a,button{cursor:none}}
-  .mc{position:fixed;top:0;left:0;z-index:300;pointer-events:none;opacity:0;transition:opacity .2s}
+  .mc{position:fixed;top:0;left:0;z-index:1000;pointer-events:none;opacity:0;transition:opacity .2s}
   .mc.on{opacity:1}
   .mc-body{transform-origin:5px 4px;transition:transform .35s cubic-bezier(.2,.9,.3,1.4)}
   .mc.idle .mc-body{animation:breathe 2.4s ease-in-out infinite}
@@ -2683,7 +2683,7 @@ if(f){
 const m=$('hello');
 if(m){
   let last=null;
-  const open=()=>{if(!m.hidden)return;last=document.activeElement;m.hidden=false;document.documentElement.classList.add('hello-open');
+  const open=()=>{if(!m.hidden)return;last=document.activeElement;m.hidden=false;document.documentElement.classList.remove('can-on');document.documentElement.classList.add('hello-open');
     requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.add('open')));setTimeout(()=>m.querySelector('input[name=name]').focus({preventScroll:true}),320);};
   const close=()=>{if(m.hidden)return;m.classList.remove('open');document.documentElement.classList.remove('hello-open');setTimeout(()=>{m.hidden=true;},320);last?.focus?.({preventScroll:true});
     if(location.hash==='#hello')history.replaceState(null,'',location.pathname+location.search);};
