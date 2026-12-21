@@ -389,28 +389,34 @@
   @keyframes ring{to{transform:scale(4);opacity:0}}
   @media (hover:none),(pointer:coarse){.mc,.mc-ring{display:none}}
 
-  /* The fixed lens samples the live viewport below the navigation and cursor. */
-  #prism-optics{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:-1}
-  .prism{visibility:hidden;will-change:auto}
-  .prism.on{visibility:visible}
-  .prism .rim{background:conic-gradient(from 112deg,#ff80b52e,#ffb56252,#79e2ff55,#a186ff52,#ff80b52e);mask-image:radial-gradient(ellipse closest-side,transparent 55%,#0003 96%,black 146%);opacity:.68}
-  .prism.refract{backdrop-filter:url(#bend)}
-  .prism.spectrum{backdrop-filter:url(#spectrum)}
+  /* Two halves open onto the live hero. */
+  .opening{display:none}
   @media(prefers-reduced-motion:no-preference){
-    .optical-tile{
-      box-shadow:var(--fringe) 0 #ff42813d,calc(-1 * var(--fringe)) 0 #15e5ff52;
-      border-radius:calc(var(--rimg) + var(--curve)) / calc(var(--rimg) + var(--curve));
-    }
-    .optical-tile>:is(img,canvas,video){scale:var(--zoom);rotate:x var(--tilt)}
+    .opening.play{position:fixed;inset:0;display:block;z-index:500;cursor:default}
+    .opening div{position:absolute;inset:0 0 50%;display:flex;align-items:flex-end;justify-content:center;background:#0e0e0e;color:#303030;
+      font-size:clamp(42px,min(8.6svh,15vw),104px);line-height:.97;letter-spacing:-.055em;
+      animation:open-split .75s cubic-bezier(.76,0,.19,1) 1.02s both}
+    .opening div+div{inset:calc(50% - 1px) 0 0;align-items:flex-start;--exit:102%}
+    .opening span{position:relative;text-align:center;width:3.6em;animation:open-grow .69s cubic-bezier(.65,0,.24,1) .96s both;transform-origin:center bottom}
+    .opening div+div span{transform-origin:center top}
+    .opening span::after{content:attr(data-word);position:absolute;inset:0;color:white;animation:open-fill .79s cubic-bezier(.67,0,.28,1) .16s both}
+    [data-theme=pink] .opening span::after{color:#ffd6ea}
+    .opening.play~main .hero :is(.c,.h-ctas){animation-play-state:paused}
+    .opening.reveal-hero~main .hero :is(.c,.h-ctas){animation-play-state:running}
+    .hero-track .hero{position:sticky;top:0}
+    .hero-track::after{content:"";display:block;height:48svh;pointer-events:none}
+    .hero.sweeping .ln{overflow:visible}
+    .hero.sweeping .c{scale:1 var(--stretch);translate:0 var(--lift)}
+    .hero.sweeping .h-title{opacity:var(--type-alpha)}
+    .hero.sweeping :is(.h-spray,.h-ctas,.cat-glints,.cat-reply.speaking){opacity:var(--tools-alpha)}
+    .hero.departing{pointer-events:none}
+    .hero.departing .h-ctas a{pointer-events:none}
+    .thumb.liquid,.about-photo.liquid,.cs figure.liquid,.lab-tile.liquid{filter:url(#liquid-drag)}
   }
-  .prism{position:fixed;inset:0;z-index:47;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden;will-change:opacity}
-  .prism.on{visibility:visible}
-  .prism i{position:absolute;inset:0;display:block}
-  .prism .glow{background:radial-gradient(55% 45% at 4% 2%,rgba(255,214,140,.5),transparent 70%),radial-gradient(38% 36% at 98% 100%,rgba(255,200,170,.3),transparent 70%)}
-  .prism .rays{background:conic-gradient(from 100deg at 8% 6%,transparent 0deg,rgba(255,150,90,.22) 9deg,rgba(255,225,120,.24) 14deg,rgba(150,235,170,.2) 19deg,rgba(120,190,255,.2) 24deg,rgba(205,150,255,.18) 29deg,transparent 38deg);-webkit-mask:radial-gradient(circle at 8% 6%,#000,transparent 60%);mask:radial-gradient(circle at 8% 6%,#000,transparent 60%)}
-  .prism .rays2{background:conic-gradient(from 280deg at 96% 98%,transparent 0deg,rgba(255,170,120,.18) 8deg,rgba(170,225,255,.16) 15deg,rgba(220,160,255,.14) 21deg,transparent 28deg);-webkit-mask:radial-gradient(circle at 96% 98%,#000,transparent 50%);mask:radial-gradient(circle at 96% 98%,#000,transparent 50%)}
-
-
+  @keyframes open-fill{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -1% -10% 0)}}
+  @keyframes open-split{to{transform:translateY(var(--exit,-102%))}}
+  @keyframes open-grow{to{transform:scale(1.56)}}
+  #liquid-defs{position:absolute;width:0;height:0;pointer-events:none}
 
   /* footer — Yambo-style: black field, big index links, details column, socials row */
   .site-foot{margin-top:200px;background:#0b0b0b;color:#fff;min-height:72vh;display:flex;flex-direction:column;justify-content:space-between;padding:32px var(--pad) 20px;}
@@ -732,13 +738,45 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
 @keyframes focus-art{from{transform:scale(1.035)}}
 @media(prefers-reduced-motion:reduce){
   .reveal{opacity:1;translate:none}
-  .lab-tile video,.prism,.cs figure canvas,.mc-ring{display:none}
+  .lab-tile video,.cs figure canvas,.mc-ring{display:none}
   .card:hover .thumb img,.btn:hover .ch{transform:none}
   .card:hover .h4,.irow:hover .h4{translate:none}
 }
 </style>
 </head>
 <body>
+<div class="opening" aria-hidden="true">
+  <div><span data-word="Antonia">Antonia</span></div>
+  <div><span data-word="Orel">Orel</span></div>
+</div>
+<script>
+(()=>{
+  const opening=document.querySelector('.opening');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  if(reduced.matches || (location.hash && location.hash!=='#top') ||
+     performance.getEntriesByType('navigation')[0]?.type==='back_forward'){
+    opening.remove();return;
+  }
+  const events=['pointerdown','wheel','keydown','touchstart','hashchange','pagehide'];
+  const timer=setTimeout(finish,2400);
+  function finish(){
+    clearTimeout(timer);
+    events.forEach(name=>removeEventListener(name,finish));
+    removeEventListener('scroll',restored);
+    reduced.removeEventListener('change',finish);
+    opening.remove();
+  }
+  function restored(){if(scrollY>1)finish();}
+  events.forEach(name=>addEventListener(name,finish,{passive:true}));
+  addEventListener('scroll',restored,{passive:true});
+  reduced.addEventListener('change',finish);
+  opening.addEventListener('animationstart',e=>{
+    if(e.animationName==='open-split')opening.classList.add('reveal-hero');
+  });
+  opening.addEventListener('animationend',e=>{if(e.animationName==='open-split')finish();});
+  opening.classList.add('play');
+})();
+</script>
 
 <nav class="site-nav">
   <a href="#top" class="logo">Antonia&nbsp;&nbsp;Orel</a>
@@ -780,23 +818,23 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
   </div>
 </div>
 <div class="preview" id="preview"></div>
-<svg id="prism-optics" aria-hidden="true" focusable="false" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg id="liquid-defs" aria-hidden="true" focusable="false" xmlns:xlink="http://www.w3.org/1999/xlink">
   <defs>
-    <filter id="bend" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="field"/>
-      <feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" scale="0"/>
-    </filter>
-    <filter id="spectrum" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="field"/>
-      <feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" scale="0"/>
-      <feColorMatrix values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
-      <feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" scale="0"/>
-      <feColorMatrix values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="cyan"/>
-      <feBlend in="red" in2="cyan" mode="screen"/>
+    <filter id="liquid-drag" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage id="liquid-spot" preserveAspectRatio="none" result="spot"/>
+      <feImage id="liquid-edge" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="edges"/>
+      <feComposite in="spot" in2="edges" operator="in" result="mask"/>
+      <feFlood flood-color="#808080" result="neutral"/>
+      <feFlood id="liquid-vector" result="direction"/>
+      <feComposite in="direction" in2="mask" operator="in" result="pull"/>
+      <feComposite in="pull" in2="neutral" operator="over" result="field"/>
+      <feDisplacementMap in="SourceGraphic" in2="field" xChannelSelector="R" yChannelSelector="G" result="drag"/>
+      <feGaussianBlur in="drag" stdDeviation="3" edgeMode="duplicate" result="blur"/>
+      <feComposite in="blur" in2="mask" operator="in" result="soft"/>
+      <feComposite in="soft" in2="drag" operator="over"/>
     </filter>
   </defs>
 </svg>
-<div class="prism" id="prism" aria-hidden="true"><i class="rim"></i><i class="glow"></i><i class="rays"></i><i class="rays2"></i></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cblur" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur id="cblurG" stdDeviation="0 0"/></filter></svg>
 <div class="can" id="can" aria-hidden="true"><div class="rot"><div class="bob"><img class="off" src="img/cursor-can.png" alt=""><img class="on" src="img/cursor-can-spray.png" alt=""></div></div></div>
@@ -851,6 +889,7 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
 
 <main id="top">
 
+  <div class="hero-stage">
   <!-- Interactive clay sculpture with projected spray paint -->
   <section class="hero" id="hero" data-cursor="Hold to spray">
     <canvas id="clay" role="img" aria-label="White clay cat. Hold and drag to spray paint, or use two fingers on touchscreens."></canvas>
@@ -881,7 +920,7 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
       </div>
     </div>
   </section>
-
+  </div>
 
   <section class="works" id="work">
     <div class="works-head reveal">
@@ -2543,148 +2582,126 @@ addEventListener('keydown',e=>{
 });
 }
 
-/* Spherical scroll lens. Only the small vector field is rasterized.
-   The compositor refracts the actual page, including live animation and type. */
+/* Native scroll drives the type and the clay shader on the same timeline. */
 {
-  const prism=document.getElementById('prism');
-  const dialog=document.getElementById('case'),page=document.scrollingElement;
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const bend=document.querySelector('#bend feDisplacementMap');
-  const [red,cyan]=document.querySelectorAll('#spectrum feDisplacementMap');
-  const fields=document.querySelectorAll('#prism-optics feImage');
-  const local=!CSS.supports('backdrop-filter','url(#bend)')||
-    CSS.supports('-webkit-touch-callout','none')||CSS.supports('-moz-appearance','none');
-  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-  let light=false,limited=false;
-  let raf=0,resizeTimer=0,height=1,range=0,ready=false,rich=false,slow=0;
-  let last=0,distance=0,speed=0,amount=0,glow=0,mode='',lastScale=-1;
-  let scroller=dialog.classList.contains('open')?dialog:page,y=scroller.scrollTop;
-  // On slow compositors project the visible tiles individually instead of
-  // resampling the whole screen. No clones, image uploads or full-page scans.
-  const tiles=new Set();
-  let observer=null;
-  function resetTile(tile){
-    tile.style.removeProperty('--fringe');
-    tile.style.removeProperty('--curve');
-    tile.style.removeProperty('--zoom');
-    tile.style.removeProperty('--tilt');
-    tile.classList.remove('optical-tile');
+  const hero=document.getElementById('hero'), track=hero.parentElement;
+  const title=hero.querySelector('.h-title'), controls=hero.querySelectorAll('.h-ctas,.h-spray');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
+  let height=0, pending=0, enabled=false, letters=[];
+  function update(){
+    pending=0;
+    const p=enabled?clamp(scrollY/height):0;
+    if(p===hero.sweep)return;
+    hero.sweep=p;
+    hero.classList.toggle('sweeping',p>0);
+    if(hero.classList.contains('departing')!==(p>.145)){
+      hero.classList.toggle('departing',p>.145);
+      controls.forEach(el=>el.inert=p>.145);
+    }
+    hero.dispatchEvent(new Event('hero-sweep'));
+    hero.style.setProperty('--tools-alpha',1-ease((p-.025)/.12));
+    hero.style.setProperty('--type-alpha',1-ease((p-.19)/.19));
+    if(p>.38||!p)return;
+    const t=ease(p/.29);
+    for(const [el,phase,row] of letters){
+      el.style.setProperty('--stretch',1+t*(.61+.42*Math.cos(phase)));
+      el.style.setProperty('--lift',t*(row*.43+.29*Math.sin(phase)-.86*ease((p-.15)/.22))+'em');
+    }
   }
-  function observeTiles(){
-    observer?.disconnect();tiles.forEach(resetTile);tiles.clear();
-    if(!light||reduce.matches)return;
-    observer??=new IntersectionObserver(entries=>{
-      for(const {target,isIntersecting} of entries){
-        if(isIntersecting&&target.isConnected)tiles.add(target);
-        else{tiles.delete(target);resetTile(target);}
+  function measure(){
+    height=hero.offsetHeight;
+    enabled=!reduced.matches&&hero.classList.contains('ready')&&height<=innerHeight+1;
+    track.classList.toggle('hero-track',enabled);
+    letters=[...title.querySelectorAll('.ln')].flatMap((line,index)=>
+      [...line.children].map((el,i)=>[el,i*.49+1.6,index?1:-1]));
+    update();
+  }
+  document.addEventListener('DOMContentLoaded',measure);
+  addEventListener('resize',measure);
+  addEventListener('pageshow',measure);
+  reduced.addEventListener('change',measure);
+  addEventListener('scroll',()=>{if(!pending)pending=requestAnimationFrame(update);},{passive:true});
+}
+
+/* One moving, feathered displacement field for the hovered artwork.
+   Filter the composited figure so its poster, film and animation stay aligned. */
+{
+  const fine=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+  const filter=document.getElementById('liquid-drag');
+  const spot=document.getElementById('liquid-spot'),vector=document.getElementById('liquid-vector');
+  const drag=filter.querySelector('feDisplacementMap'),blur=filter.querySelector('feGaussianBlur');
+  const media='.thumb,.cs-cover,.cs-gal figure,.about-photo,.lab-tile';
+  let tile=null,frame=0,ready=false,last=0,px=0,py=0,x=0,y=0,sx=0,sy=0,vx=0,vy=0,range=0;
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  function masks(){
+    // Static alpha textures, generated just once. Pin all four edges.
+    const c=document.createElement('canvas');c.width=c.height=128;
+    const ctx=c.getContext('2d');
+    if(!ctx)return false;
+    function fill(el,fn){
+      const pixels=ctx.createImageData(128,128);
+      for(let j=0;j<128;j++)for(let i=0;i<128;i++){
+        const t=clamp(fn(Math.abs(i/63.5-1),Math.abs(j/63.5-1)),0,1);
+        pixels.data[4*(j*128+i)+3]=255*t*t*(3-2*t);
       }
-    },{rootMargin:'180px 0px'});
-    const scope=scroller===dialog?dialog:document.querySelector('main');
-    scope.querySelectorAll('.thumb,.cs-cover,.cs-gal figure,.lab-tile,.about-photo').forEach(tile=>observer.observe(tile));
-  }
-  function project(){
-    const batch=[];
-    for(const el of tiles){
-      const rect=el.getBoundingClientRect();
-      const z=clamp((rect.top+rect.height/2-height/2)/height,-1,1);
-      batch.push([el,z]);
+      ctx.putImageData(pixels,0,0);
+      el.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',c.toDataURL());
     }
-    for(const [el,z] of batch){
-      const k=amount*(1-z*z);
-      el.classList.add('optical-tile');
-      el.style.setProperty('--fringe',(3.5*k).toFixed(1)+'px');
-      el.style.setProperty('--zoom',(1+.14*k+.035*amount).toFixed(3));
-      el.style.setProperty('--tilt',(-z*amount*15).toFixed(2)+'deg');
-      el.style.setProperty('--curve',(k*8).toFixed(1)+'%');
+    fill(spot,(u,v)=>1-Math.hypot(u,v));
+    fill(document.getElementById('liquid-edge'),(u,v)=>(1-Math.max(u,v))*3.6);
+    return true;
+  }
+  function clear(){
+    if(frame)cancelAnimationFrame(frame);
+    frame=0;vx=vy=0;
+    tile?.classList.remove('liquid');tile=null;
+  }
+  function paint(now){
+    frame=0;
+    if(!tile?.isConnected||!fine.matches){clear();return;}
+    const dt=clamp(now-last,6,250);last=now;
+    const follow=1-Math.exp(-dt/76),fade=Math.exp(-dt/103);
+    sx+=(x-sx)*follow;sy+=(y-sy)*follow;
+    vx=(vx+(x-px)*.83)*fade;vy=(vy+(y-py)*.83)*fade;
+    px=x;py=y;
+    const speed=Math.hypot(vx,vy);
+    if(speed<.75){tile.classList.remove('liquid');return;}
+    const amount=Math.tanh(speed/range);
+    const size=range*(7.6+3.6*amount);
+    spot.setAttribute('width',size);spot.setAttribute('height',size);
+    spot.setAttribute('x',sx-size/2);spot.setAttribute('y',sy-size/2);
+    const channel=v=>Math.round(127.5-127.5*v/speed);
+    vector.setAttribute('flood-color','rgb('+channel(vx)+','+channel(vy)+',128)');
+    drag.setAttribute('scale',(2*range*amount).toFixed(2));
+    const soft=amount*range*.078;
+    blur.setAttribute('stdDeviation',[vx,vy].map(v=>(soft*(.30+Math.abs(v)/speed)).toFixed(2)).join(' '));
+    tile.classList.add('liquid');
+    frame=requestAnimationFrame(paint);
+  }
+  document.addEventListener('pointermove',e=>{
+    if(!fine.matches||e.pointerType==='touch')return;
+    const next=e.target.closest(media);
+    if(!next)return;
+    if(!ready&&!(ready=masks()))return;
+    const rect=next.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    x=e.clientX-rect.left;y=e.clientY-rect.top;
+    if(tile!==next||!frame){
+      clear();tile=next;
+      range=clamp(Math.min(rect.width,rect.height)*.143,18,102);
+      sx=px=x-clamp(e.movementX,-range,range);
+      sy=py=y-clamp(e.movementY,-range,range);
     }
-  }
-  function switchMode(next){
-    if(mode===next)return;
-    if(mode)prism.classList.remove(mode);
-    if(mode==='lite')tiles.forEach(resetTile);
-    mode=next;lastScale=-1;
-    if(next&&next!=='lite')prism.classList.add(next);
-  }
-  function stop(){
-    cancelAnimationFrame(raf);raf=last=distance=speed=amount=glow=slow=0;
-    switchMode('');prism.classList.remove('on');prism.style.opacity='0';
-    scroller=dialog.classList.contains('open')?dialog:page;y=scroller.scrollTop;
-  }
-  function prepare(){
-    if(reduce.matches||document.hidden)return;
-    const w=innerWidth,h=innerHeight;
-    if(!w||!h)return;
-    height=h;
-    const major=Math.max(w,h),ax=clamp(w/h,1,1.55),ay=clamp(h/w,1,1.55);
-    range=.22*major;
-    if(local||light){light=true;ready=true;observeTiles();return;}
-    rich=!limited&&w*h*devicePixelRatio**2<2600000;
-    const side=160,buffer=document.createElement('canvas');
-    buffer.width=buffer.height=side;
-    const context=buffer.getContext('2d');if(!context)return;
-    const pixels=context.createImageData(side,side);
-    // Original spherical curve, tapered at all four edges to keep samples in bounds.
-    for(let j=0;j<side;j++)for(let i=0;i<side;i++){
-      const x=(i+.5)/side-.5,y=(j+.5)/side-.5,at=4*(j*side+i);
-      const k=Math.min(.46,1.30*((x*ax)**2+(y*ay)**2)-.26);
-      pixels.data[at]=255*(.5+x*k*(1-4*x*x)*w/range);
-      pixels.data[at+1]=255*(.5+y*k*(1-4*y*y)*h/range);
-      pixels.data[at+3]=255;
-    }
-    context.putImageData(pixels,0,0);
-    const uri=buffer.toDataURL();
-    for(const field of fields)field.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',uri);
-    ready=true;
-  }
-  function frame(now){
-    raf=0;
-    const dt=clamp(now-last,6,64);last=now;
-    const v=Math.min(220,distance*16.67/dt);distance=0;
-    speed+=(v-speed)*(1-Math.exp(-dt/(v>speed?29:68)));
-    const onset=clamp(height*.037,19,36);
-    const strength=clamp((speed-onset)/(onset*2.6),0,1);
-    const target=strength*strength*(3-2*strength);
-    amount+=(target-amount)*(1-Math.exp(-dt/(target>amount?43:85)));
-    glow+=(Math.min(1,speed/(onset*2.3))-glow)*(1-Math.exp(-dt/70));
-    if(speed<1&&glow<.018&&amount<.01){stop();return;}
-    // Drop the extra chromatic sample if the device misses several frames.
-    if(mode==='spectrum'||mode==='refract'){
-      slow=dt>28?slow+1:Math.max(0,slow-1);
-      if(slow>=2&&rich){rich=false;limited=true;slow=0;}
-      else if(slow>=3&&!rich){light=true;observeTiles();}
-    }
-    const opacity=Math.max(Math.max(0,glow-.12)*.84,Math.min(1,amount*3));
-    prism.classList.toggle('on',opacity>.01);
-    prism.style.opacity=opacity.toFixed(3);
-    const scale=Math.round(range*amount);
-    switchMode(!ready||scale<2?'':light?'lite':rich?'spectrum':'refract');
-    if(mode==='lite')project();
-    else if(mode&&scale!==lastScale){
-      lastScale=scale;
-      if(mode==='spectrum'){
-        red.setAttribute('scale',scale*.936);cyan.setAttribute('scale',scale*1.064);
-      }else bend.setAttribute('scale',scale);
-    }
-    raf=requestAnimationFrame(frame);
-  }
-  function scroll(e){
-    const target=e.target===document?page:e.target;
-    if(target!==scroller)return;
-    const top=target.scrollTop,dy=Math.abs(top-y);y=top;
-    if(reduce.matches||document.hidden||dy===0)return;
-    if(dy>height*.93){stop();return;}
-    distance+=dy;
-    if(!raf){last=performance.now()-12;raf=requestAnimationFrame(frame);}
-  }
-  document.addEventListener('scroll',scroll,{passive:true,capture:true});
-  document.addEventListener('portfolio-view',()=>{stop();observeTiles();});
-  document.addEventListener('visibilitychange',()=>{stop();if(!ready)prepare();});
-  reduce.addEventListener('change',()=>{stop();ready=false;observeTiles();prepare();});
-  addEventListener('resize',()=>{
-    clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{stop();prepare();},160);
+    if(!frame){last=performance.now();frame=requestAnimationFrame(paint);}
   },{passive:true});
-  addEventListener('pageshow',stop);
-  prepare();
+  document.addEventListener('scroll',clear,{passive:true,capture:true});
+  document.addEventListener('portfolio-view',clear);
+  document.addEventListener('visibilitychange',clear);
+  fine.addEventListener('change',clear);
+  addEventListener('resize',clear);
+  addEventListener('blur',clear);
 }
 </script>
 <script>
@@ -2848,8 +2865,35 @@ function clayCat(hero, brush) {
     in vec3 screen,n;
     in vec2 tex;
     in float shade;
+    uniform float sweep;
+    // Extend a moving scanline downwards, then gather it into three ribbons.
+    vec3 pull(vec2 uv){
+      float x=uv.x, y=1.-uv.y;
+      float gather=smoothstep(.41,.90,sweep);
+      float band=floor(x*3.);
+      float width=mix(1.,.42,gather);
+      float u=(fract(x*3.)-.5)/width;
+      float edge=smoothstep(.496,.50,abs(u));
+      float cut=band==1.?0.:(band<1.?.19:.105);
+      float gap=max(edge,smoothstep(.994,1.,y+cut*gather));
+      float mid=.5+.5*fit.z, eye=.5-.5*fit.w-.105*fit.y;
+      float focus=mid+fit.x*(band-1.)*.135;
+      float sx=mix(x,focus+u*fit.x*.34,gather);
+      float bend=sin(12.*sx+1.4)*.062+sin(21.*sx)*.022;
+      float travel=smoothstep(.042,.325,sweep);
+      float drop=smoothstep(.24,.62,sweep);
+      float seam=mix(1.,eye+bend,travel);
+      float h=y+drop*.82;
+      float d=max(h-seam,0.);
+      float sy=min(h,seam)+d*mix(1.,.019,travel);
+      sx+=.018*travel*sin(d*4.)*sin(sx*14.);
+      vec3 streak=texture(pigment,vec2(sx,1.-sy)).rgb;
+      vec3 paper=blush?vec3(255.,242.,248.)/255.:(night?vec3(18.,18.,20.)/255.:vec3(1.));
+      return mix(streak,paper,gap*smoothstep(0.,.055,gather));
+    }
     out vec4 frag;
     void main(){
+      if(sweep>0.){frag=vec4(pull(screen.xy),1.);return;}
       if(silhouette){frag=vec4(1.);return;}
       if(stamp){
         // Project through both sides of the mesh. Every UV island keeps its own
@@ -2973,9 +3017,9 @@ function clayCat(hero, brush) {
   const turn=loc('turn'),fit=loc('fit'),wall=loc('wall'),stamp=loc('stamp');
   const pose=loc('pose'),detail=loc('detail');
   const bind=t=>gl.bindTexture(gl.TEXTURE_2D,t);
-  function texture(w,h){
+  function texture(w,h,format=gl.RGBA8){
     const t=gl.createTexture();bind(t);
-    gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
+    gl.texStorage2D(gl.TEXTURE_2D,1,format,w,h);
     for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.LINEAR);
     for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
     return t;
@@ -2997,7 +3041,8 @@ function clayCat(hero, brush) {
   gl.texStorage2D(gl.TEXTURE_2D,10,gl.RGBA8,512,512);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
-  const shadowF=target(shadow);
+  const shadowF=target(shadow),sweep=loc("sweep");
+  let strip=null;
   let spray,yaw=0,pitch=0,tx=0,ty=0,frame=0;
   let radius=1,centerX=0,centerY=0;
   gl.uniform4f(pose,0,0,1,0);
@@ -3020,6 +3065,18 @@ function clayCat(hero, brush) {
 
     }
     draw(true,back);draw(false,skin);
+    // Copy the opaque drawing buffer in its native RGB format, never the paint atlases.
+    if(hero.sweep>0){
+      if(!strip)strip=texture(canvas.width,canvas.height,gl.RGB8);
+      else bind(strip);
+      gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,canvas.width,canvas.height);
+      stretch();
+    }else if(strip){gl.deleteTexture(strip);strip=null;}
+  }
+  function stretch(){
+    gl.disable(gl.DEPTH_TEST);
+    gl.uniform1f(sweep,hero.sweep);draw(true,strip);gl.uniform1f(sweep,0);
+    gl.enable(gl.DEPTH_TEST);
   }
   function resize(){
     const w=hero.clientWidth,h=hero.clientHeight,scale=min(devicePixelRatio,1.75,1950/max(w,h));
@@ -3034,6 +3091,7 @@ function clayCat(hero, brush) {
     glints.style.setProperty('--cy',centerY+'px');
     glints.style.setProperty('--rad',radius+'px');
     gl.uniform4f(fit,2*radius/w,2*radius/h,stacked?0:.44,(bottom-top)/h);
+    gl.deleteTexture(strip);strip=null;
     gl.deleteTexture(spray);
     spray=texture(brush.width,brush.height);render();placeReply();
   }
@@ -3101,6 +3159,13 @@ function clayCat(hero, brush) {
   function animate(now){
     frame=0;
     if(!visible||document.hidden||reduce.matches)return;
+    // After the interactive portion leaves, only resample the last live frame
+    // on scroll. Do not run the mesh and shadow passes while parked mid-transition.
+    if(hero.sweep>.145&&!pressed){
+      if(strip)stretch();else render();
+      if(needWipe){spritz.clearRect(0,0,splashes.width,splashes.height);beads.length=0;needWipe=false;}
+      return;
+    }
     const elapsed=now-lastFrame;
     const spinning=now-spinAt<spinFor;
     const reactive=pressed||now<eyeUntil||closure>0||now-hitAt<850||now-lastAim<520||spinning||now-blinkAt<230;
@@ -3150,6 +3215,7 @@ function clayCat(hero, brush) {
   reduce.addEventListener('change',()=>{rest();wake();});
   let inViewport=true;
   function updateVisibility(){visible=inViewport&&!document.getElementById('case').classList.contains('open');wake();}
+  hero.addEventListener('hero-sweep',wake);
   document.addEventListener('portfolio-view',updateVisibility);
   const watch=new IntersectionObserver(([entry])=>{inViewport=entry.isIntersecting;updateVisibility();});
   watch.observe(hero);
