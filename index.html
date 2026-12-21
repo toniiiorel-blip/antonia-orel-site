@@ -389,24 +389,28 @@
   @keyframes ring{to{transform:scale(4);opacity:0}}
   @media (hover:none),(pointer:coarse){.mc,.mc-ring{display:none}}
 
-  /* Two halves open onto the live hero. */
-  .opening{display:none}
+  /* Equal free space on both sides keeps the full name centered on one line. */
+  .opening{display:none;--paper:var(--bg);--fill:var(--ink)}
+  [data-theme=pink] .opening{--paper:#ffe0ef;--fill:var(--pink)}
   @media(prefers-reduced-motion:no-preference){
-    .opening.play{position:fixed;inset:0;display:block;z-index:500;cursor:default}
-    .opening div{position:absolute;inset:0 0 50%;display:flex;align-items:flex-end;justify-content:center;background:#0e0e0e;color:#303030;
-      font-size:clamp(42px,min(8.6svh,15vw),104px);line-height:.97;letter-spacing:-.055em;
+    .opening.play{position:fixed;inset:0;display:flex;overflow:hidden;z-index:500;cursor:default;
+      font-size:clamp(32px,min(8.6svh,14vw),104px);letter-spacing:-.055em;line-height:1;white-space:nowrap}
+    .opening div{flex:1 0 auto;display:flex;align-items:center;justify-content:flex-end;padding-inline:.11em;
+      background:var(--paper);box-shadow:1px 0 var(--paper);
       animation:open-split .75s cubic-bezier(.76,0,.19,1) 1.02s both}
-    .opening div+div{inset:calc(50% - 1px) 0 0;align-items:flex-start;--exit:102%}
-    .opening span{position:relative;text-align:center;width:3.6em;animation:open-grow .69s cubic-bezier(.65,0,.24,1) .96s both;transform-origin:center bottom}
-    .opening div+div span{transform-origin:center top}
-    .opening span::after{content:attr(data-word);position:absolute;inset:0;color:white;animation:open-fill .79s cubic-bezier(.67,0,.28,1) .16s both}
-    [data-theme=pink] .opening span::after{color:#ffd6ea}
+    .opening div+div{justify-content:flex-start;--exit:103%}
+    .opening span{position:relative;color:color-mix(in srgb,var(--fill) 22%,var(--paper));
+      transform-origin:right center;animation:open-grow .69s cubic-bezier(.65,0,.24,1) .96s both}
+    .opening div+div span{transform-origin:left center}
+    .opening span::after{content:attr(data-word);position:absolute;inset:0;color:var(--fill);
+      animation:open-fill .46s cubic-bezier(.55,0,.84,.72) .16s both}
+    .opening div+div span::after{animation:open-fill .31s cubic-bezier(.2,.64,.42,1) .64s both}
     .opening.play~main .hero :is(.c,.h-ctas){animation-play-state:paused}
     .opening.reveal-hero~main .hero :is(.c,.h-ctas){animation-play-state:running}
     .thumb.liquid,.about-photo.liquid,.cs figure.liquid,.lab-tile.liquid{filter:url(#liquid-drag)}
   }
   @keyframes open-fill{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -1% -10% 0)}}
-  @keyframes open-split{to{transform:translateY(var(--exit,-102%))}}
+  @keyframes open-split{to{transform:translateX(var(--exit,-103%))}}
   @keyframes open-grow{to{transform:scale(1.56)}}
   #liquid-defs{position:absolute;width:0;height:0;pointer-events:none}
 
@@ -586,11 +590,24 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
 .nav-r{font-variant-numeric:tabular-nums}
 .nav-links{gap:clamp(16px,2vw,36px)}
 .nav-links a,.logo{position:relative;white-space:nowrap}
-.nav-links a:after,.logo:after{
+.nav-links a:after{
   content:"";position:absolute;inset:auto 0 -5px;height:1px;background:currentColor;
   transform-origin:right;transform:scaleX(0);transition:transform .42s var(--ease)
 }
-.nav-links a:is(:hover,:focus-visible):after,.logo:is(:hover,:focus-visible):after{transform:scaleX(1);transform-origin:left}
+.nav-links a:is(:hover,:focus-visible):after{transform:scaleX(1);transform-origin:left}
+.logo{display:inline-flex;justify-self:start;width:max-content;gap:.4em;padding-block:6px;margin-block:-6px}
+.logo span{pointer-events:none;transform-origin:50% 100%}
+.logo span+span{--twist:4deg;--jump:-.46em;--lag:48ms}
+@media(prefers-reduced-motion:no-preference){
+  .logo.hop span{animation:logo-hop 250ms ease-in-out var(--lag,0ms)}
+}
+@keyframes logo-hop{
+  0%,100%{transform:none}
+  13%{transform:scale(1.035,.91)}
+  43%{transform:translateY(var(--jump,-.37em)) rotate(var(--twist,-3deg)) scale(.97,1.06)}
+  74%{transform:scale(1.04,.9)}
+  88%{transform:translateY(-.06em)}
+}
 .mnav{overflow:auto;overscroll-behavior:contain}
 .mnav-top{min-height:36px;margin-bottom:32px}
 .mnav-links a{font-size:clamp(38px,min(15vw,10svh),74px);letter-spacing:-.04em}
@@ -783,7 +800,7 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
 </script>
 
 <nav class="site-nav">
-  <a href="#top" class="logo">Antonia&nbsp;&nbsp;Orel</a>
+  <a href="#top" class="logo" aria-label="Antonia Orel"><span>Antonia</span> <span>Orel</span></a>
   <div class="nav-links"><a href="#work" id="nav-works">Work</a><a href="#lab">Lab</a><a href="#about">About</a><a href="#contact">Contact</a></div>
   <div class="nav-tools">
     <div class="nav-r"><span>Tel Aviv</span>&nbsp;&nbsp;<span id="clock">—</span></div>
@@ -808,7 +825,7 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
   </div>
 </nav>
 <div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="mnav-top"><a href="#top" class="logo" data-close>Antonia&nbsp;&nbsp;Orel</a><div class="nav-tools"><button class="mnav-x" data-close aria-label="Close menu"><span>Close</span><i></i></button></div></div>
+  <div class="mnav-top"><a href="#top" class="logo" data-close aria-label="Antonia Orel"><span>Antonia</span> <span>Orel</span></a><div class="nav-tools"><button class="mnav-x" data-close aria-label="Close menu"><span>Close</span><i></i></button></div></div>
   <nav class="mnav-links">
     <a href="#work" data-close><span>Work</span></a>
     <a href="#lab" data-close><span>Lab</span></a>
@@ -2336,6 +2353,20 @@ function setLabel(b,t){b.innerHTML=`<span class="bl" aria-hidden="true">${[...t]
 document.querySelectorAll('.btn[data-label]').forEach(b=>setLabel(b,b.dataset.label));
 window.setLabel=setLabel;
 
+
+/* Complete one short hop even when the pointer crosses the wordmark quickly. */
+document.querySelectorAll('a.logo').forEach(logo=>{
+  function hop(){
+    if(!motionQuery.matches)logo.classList.add('hop');
+  }
+  logo.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')hop();});
+  logo.addEventListener('focus',()=>{if(logo.matches(':focus-visible'))hop();});
+  function settle(e){
+    if(e.animationName==='logo-hop'&&e.target===logo.lastElementChild)logo.classList.remove('hop');
+  }
+  logo.addEventListener('animationend',settle);
+  logo.addEventListener('animationcancel',settle);
+});
 
 /* mobile menu */
 {
