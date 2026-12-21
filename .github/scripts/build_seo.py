@@ -116,6 +116,7 @@ def shell(title, desc, canon, body, ld, og_img, depth):
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta name="theme-color" content="#ffffff" />
+<meta name="web3forms-key" content="77450d42-f1ee-4c5b-be44-4be1497c2e48" />
 <link rel="preload" href="/fonts/mabry-light-pro.woff" as="font" type="font/woff" crossorigin />
 <style>{CSS}</style>
 <script>(()=>{{const n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'){{history.scrollRestoration='manual';scrollTo(0,0);addEventListener('load',()=>{{scrollTo(0,0);history.scrollRestoration='auto';}});}}}})();</script>
