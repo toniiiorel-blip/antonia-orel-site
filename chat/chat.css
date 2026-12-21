@@ -130,3 +130,4 @@ html.hello-open .mt *,html.menu-open .mt *{visibility:hidden!important}
   .mt-tease{transform:none}
   @keyframes mt-fade{from{opacity:0}}
 }
+.mt-msg a{color:inherit;text-decoration:underline;text-decoration-color:var(--pink,#ff4fa8);text-underline-offset:3px}

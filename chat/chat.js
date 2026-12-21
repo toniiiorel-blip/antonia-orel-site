@@ -300,7 +300,8 @@
           topic:[S.area,S.issue].filter(Boolean).join(': ') || '-', link:S.link || '-', notes:S.notes || '-',
           page:location.href, transcript:S.transcript.join('\n')
         }) });
-      ok = r.ok;
+      const j = await r.json().catch(() => ({}));
+      ok = r.ok && j.success !== 'false' && j.success !== false;
     } catch (e) {}
     t.remove(); stage(null);
     if (ok) {
@@ -311,7 +312,9 @@
       if (v === 'work') { close(); const w = document.getElementById('work'); if (w) w.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); return; }
       return menu();
     }
-    await say(`That didn't go through. You can email Toni directly at <a href="mailto:${MAIL}">${MAIL}</a>.`, 'Send failed.');
+    const sub = encodeURIComponent(`Call request from ${S.name}${S.brand ? ' (' + S.brand + ')' : ''}`);
+    const body = encodeURIComponent(`Hi Toni,\n\nI'd love to book a call.\n\nName: ${S.name}\nBrand: ${S.brand || '-'}\nWhen: ${S.when}, ${S.time}\nTopic: ${[S.area,S.issue].filter(Boolean).join(': ') || '-'}\nLink: ${S.link || '-'}\n\n${S.notes || ''}`);
+    await say(`That didn't go through on my side. <a href="mailto:${MAIL}?subject=${sub}&body=${body}"><b>Send it by email instead</b></a>, everything is already filled in.`, 'Send failed, email fallback offered.');
     const v = await chips([{label:'Try again', value:'retry', solid:true},{label:'Back to start', value:'menu'}]);
     return v === 'retry' ? send() : menu();
   }
