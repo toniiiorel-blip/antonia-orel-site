@@ -661,6 +661,22 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
 .ft-bottom{padding-top:24px;border-top:1px solid #ffffff38;align-items:center}
 .ft-soc{gap:clamp(14px,1.8vw,30px)}
 /* Case studies retain the complete artwork, including all poster edges. */
+/* cinematic entry into a project: the card lifts off the grid in 3D and flies into the cover while the
+   project's colour wipes in from the card, then the headline tips up line by line */
+.cine{position:fixed;inset:0;z-index:44;pointer-events:none}
+.cine-fly{position:fixed;inset:0;z-index:60;pointer-events:none;perspective:1400px;perspective-origin:50% 40%}
+.case.entering{opacity:0!important;transition:none!important}
+.cine-bg{position:absolute;inset:0;background:var(--cine-bg,#ffd6ea);clip-path:circle(0px at var(--cx,50%) var(--cy,50%))}
+.cine-card{position:absolute;overflow:hidden;border-radius:var(--rimg);transform-style:preserve-3d;will-change:transform,left,top,width,height;background:#ddd}
+.cine-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.cine-card::after{content:"";position:absolute;inset:-20%;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 48%,rgba(255,79,168,.35) 52%,transparent 65%);transform:translateX(-120%);animation:cinesweep .9s .25s cubic-bezier(.77,0,.175,1) forwards;mix-blend-mode:soft-light}
+@keyframes cinesweep{to{transform:translateX(120%)}}
+.case.cine-wait .cs-cover{visibility:hidden}
+.case.entering .cs-head{perspective:900px}
+.case.entering .cs-head>*,.case.entering .cs-meta4>div{opacity:0;transform:translateY(48px) rotateX(-55deg);transform-origin:50% 100%}
+.case.entered .cs-head>*,.case.entered .cs-meta4>div{transition:opacity .7s cubic-bezier(.23,1,.32,1),transform 1s cubic-bezier(.23,1,.32,1);transition-delay:calc(var(--i,0) * 70ms)}
+.case.entered .cs-head{perspective:900px}
+@media (prefers-reduced-motion:reduce){.cine{display:none}.case.entering .cs-head>*,.case.entering .cs-meta4>div{opacity:1;transform:none}.case.cine-wait .cs-cover{visibility:visible}}
 .case{overscroll-behavior:contain;scrollbar-gutter:stable;transition:opacity .32s,visibility .32s,background-color .52s}
 .cs{padding-top:0}
 .cs-head{margin-top:0;padding-block:clamp(106px,8.2vw,148px) clamp(152px,17vw,294px)}
@@ -2490,6 +2506,49 @@ function clearStudies(){
   studio.stop();
   csIn.querySelectorAll('.reveal').forEach(el=>io.unobserve(el));
 }
+
+/* remember where a project was opened from, for the cinematic entry */
+let cineFrom=null;
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#p/"]');if(!a)return;
+  const img=a.querySelector('.thumb img, img');const r=img?img.getBoundingClientRect():null;
+  cineFrom={t:performance.now(),x:e.clientX,y:e.clientY,rect:r&&r.width>20&&r.bottom>0&&r.top<innerHeight?{x:r.left,y:r.top,w:r.width,h:r.height}:null,src:img?(img.currentSrc||img.src):null};},true);
+function cinema(){
+  const from=cineFrom&&performance.now()-cineFrom.t<1500?cineFrom:null;cineFrom=null;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){cs.classList.remove('entering','cine-wait');return;}
+  const ease='cubic-bezier(.77,0,.175,1)',out='cubic-bezier(.23,1,.32,1)';
+  const band=getComputedStyle(cs).getPropertyValue('--pband').trim()||getComputedStyle(cs).getPropertyValue('--pbg').trim()||'#ffd6ea';
+  const ov=document.createElement('div');ov.className='cine';ov.setAttribute('aria-hidden','true');
+  const cx=from?from.x:innerWidth/2,cy=from?from.y:innerHeight/2;
+  ov.innerHTML='<div class="cine-bg"></div>';ov.style.setProperty('--cine-bg',band);ov.style.setProperty('--cx',cx+'px');ov.style.setProperty('--cy',cy+'px');
+  document.body.appendChild(ov);
+  const R=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+40;
+  const bg=ov.firstChild.animate([{clipPath:`circle(0px at ${cx}px ${cy}px)`},{clipPath:`circle(${R}px at ${cx}px ${cy}px)`}],{duration:760,easing:ease,fill:'forwards'});
+  const coverEl=csIn.querySelector('.cs-cover');const tr=coverEl?coverEl.getBoundingClientRect():null;
+  const heads=[...csIn.querySelectorAll('.cs-head>*:not(.cs-meta4), .cs-meta4>div')];heads.forEach((el,k)=>el.style.setProperty('--i',k));
+  let card=null,fly=null,flyL=null;
+  if(tr){
+    const T={x:tr.left,y:tr.top,w:tr.width,h:Math.min(tr.height,innerHeight-tr.top+40)};
+    const F=from&&from.rect?from.rect:{x:T.x+T.w*.2,y:innerHeight+40,w:T.w*.6,h:T.h*.6};
+    const src=(from&&from.src)||coverEl.querySelector('img')?.currentSrc||coverEl.querySelector('img')?.src;
+    card=document.createElement('div');card.className='cine-card';
+    if(src)card.innerHTML=`<img src="${src}" alt="">`;
+    Object.assign(card.style,{left:F.x+'px',top:F.y+'px',width:F.w+'px',height:F.h+'px'});flyL=document.createElement('div');flyL.className='cine-fly';flyL.setAttribute('aria-hidden','true');flyL.appendChild(card);document.body.appendChild(flyL);
+    const mid={x:(F.x+T.x)/2,y:Math.min(F.y,T.y)-40,w:(F.w+T.w)/2,h:(F.h+T.h)/2};
+    fly=card.animate([
+      {left:F.x+'px',top:F.y+'px',width:F.w+'px',height:F.h+'px',transform:'translateZ(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)',offset:0},
+      {left:F.x+'px',top:F.y-14+'px',width:F.w+'px',height:F.h+'px',transform:'translateZ(140px) rotateX(16deg) rotateY(-12deg) rotateZ(-2deg)',offset:.22,easing:ease},
+      {left:mid.x+'px',top:mid.y+'px',width:mid.w+'px',height:mid.h+'px',transform:'translateZ(220px) rotateX(-8deg) rotateY(8deg) rotateZ(1deg)',offset:.62,easing:out},
+      {left:T.x+'px',top:T.y+'px',width:T.w+'px',height:T.h+'px',transform:'translateZ(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)',offset:1}],
+      {duration:1250,easing:'linear',fill:'forwards'});
+    card.querySelector('img')?.animate([{transform:'scale(1)'},{transform:'scale(1.18)',offset:.5},{transform:'scale(1)'}],{duration:1250,easing:'ease-in-out',fill:'forwards'});
+  }
+  setTimeout(()=>{cs.classList.add('entered');cs.classList.remove('entering');},480);
+  const done=()=>{cs.classList.remove('cine-wait');ov.remove();if(flyL)flyL.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>flyL.remove();
+    setTimeout(()=>cs.classList.remove('entered'),1400);};
+  if(fly)fly.onfinish=()=>{if(card)card.style.visibility='visible';done();};else bg.onfinish=()=>setTimeout(done,350);
+  /* safety: never leave the overlay up */
+  setTimeout(()=>{if(ov.isConnected||flyL?.isConnected){ov.remove();flyL?.remove();cs.classList.remove('entering','cine-wait');}},2600);
+}
 function openCase(i){
   if(!cs.classList.contains('open'))origin=document.activeElement;
   clearStudies();prev.classList.remove('show');
@@ -2520,8 +2579,10 @@ function openCase(i){
   csIn.querySelectorAll('.btn[data-label]').forEach(b=>setLabel(b,b.dataset.label));
   applyTone(tones.get(p.imgs[0])||null);
   tone(p.imgs[0]).then(t=>{if(location.hash==='#p/'+i)applyTone(t);});
+  const wasOpen=cs.classList.contains('open');cs.classList.add('entering','cine-wait');
   cs.classList.add('open');cs.scrollTop=0;document.body.style.overflow='hidden';
   $('case-title').focus({preventScroll:true});
+  requestAnimationFrame(()=>cinema(wasOpen));
   watch(csIn);studio.play();playLab();
   document.dispatchEvent(new Event('portfolio-view'));
 }
