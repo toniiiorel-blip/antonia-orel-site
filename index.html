@@ -3468,7 +3468,7 @@ function clayCat(hero, brush) {
     precision highp float;
     uniform sampler2D pigment,shadowMap;
     uniform vec4 fit;
-    uniform bool silhouette,night,blush,beagle;
+    uniform bool silhouette,night,blush;
     uniform vec4 pose;
     in vec3 modelPoint;
     float penumbra(vec2 p, float radius){
@@ -3572,40 +3572,6 @@ function clayCat(hero, brush) {
         clay+=vec3(.20,.25,.31)*rim;
         clay*=exp(-shade*vec3(1.3,3.4,2.35));
       }
-      if(beagle){
-        // A soft-edged blaze across the brow and a cream muzzle, in object space.
-        float x=abs(modelPoint.x),y=modelPoint.y,z=modelPoint.z;
-        bool ear=tex.y>=.54 && tex.y<.75;
-        bool tongue=tex.y>=.75 && tex.x>=.254 && tex.x<.375;
-        bool nose=tex.y>=.75 && tex.x>=.38 && tex.x<.5;
-        bool pupil=tex.y>=.75 && !nose && !tongue && mod(tex.x,.5)>.1245;
-        float blaze=.06+.049*smoothstep(.18,.56,y)+.38*(1.-smoothstep(-.42,-.055,y))+.24*(1.-smoothstep(-.69,-.36,y));
-        float bib=1.-smoothstep(blaze-.008,blaze+.008,x);
-        bib=max(bib,1.-smoothstep(-.67,-.43,y+.38*x*x));
-        bib*=smoothstep(-.14,.095,z);
-        float hood=smoothstep(.08,.13,.39*y-z-.145);
-        vec3 fur=mix(vec3(.956,.704,.472),vec3(.34,.228,.194),hood);
-        vec3 tint=vec3(1.);
-        if(tex.y<.54)tint=mix(fur,vec3(1.,.986,.952),bib);
-        if(ear)tint=mix(vec3(.55,.375,.304),vec3(.351,.241,.216),smoothstep(-.5,.42,y));
-        if(tongue)tint=vec3(1.,.399,.526);
-        if(nose||pupil)tint=vec3(.245,.178,.172);
-        float catchLight=pow(max(0.,dot(N,normalize(vec3(-.36,.49,.82)))),65.);
-        if(night){
-          if(ear||pupil||nose)clay*=vec3(.77,.69,.8);
-          else if(tex.y<.54)clay*=mix(vec3(1.22,1.01,.98),vec3(1.61,1.56,1.58),bib);
-          if(!pupil && tex.y>=.75 && !tongue && !nose)clay*=1.28;
-          if(tongue)clay=clay*vec3(1.67,.68,1.03)+vec3(.17,.02,.05);
-        }else if(blush){
-          if(ear)clay*=vec3(.68,.31,.56);
-          if(tex.y<.54)clay=mix(clay,clay*vec3(1.,1.54,1.21),bib*.85);
-          if(tongue)clay*=vec3(1.,.62,.87);
-        }else{
-          clay*=tint;
-          clay+=vec3(1.,.89,.80)*((ear?.078:.033)*soft+.049*rim);
-        }
-        if(pupil||nose)clay+=vec3(1.,.935,.94)*((pupil?.70:.35)*catchLight+.096*soft);
-      }
       // The wet film has a raised edge and a tighter reflection than bare clay.
       float wet=smoothstep(.05,.93,ink.a);
       vec2 slope=vec2(dFdx(ink.a),dFdy(ink.a));
@@ -3681,7 +3647,7 @@ function clayCat(hero, brush) {
         const crease=bell(a/.032)*bell((Y+.439)/.105);
         const chin=bell((Y+.616)/.118)*bell(a/.335);
         Z+=.198*snout+.055*bell(a/.24)*bell((Y+.314)/.194)+.054*chin-.031*smile-.022*crease-.036*bell(eye/.267);
-        shade=.186*bell((eye-.197)/.119)+.135*smile+.081*crease+.054*chin+.079*bell((a-.704)/.087)*bell((Y+.03)/.49);
+        shade=.16*bell((eye-.18)/.105)+.104*smile+.081*crease+.054*chin+.079*bell((a-.704)/.087)*bell((Y+.03)/.49);
       }
       return [X,Y,Z,shade];
     });
@@ -3704,8 +3670,8 @@ function clayCat(hero, brush) {
       const i=side>0?1:0;
       // Broad folded ears. The roots tuck into the temples and the tips curl in.
       if(beagle)surface(120,92,[i*.5,.54,.49,.209],(x,y,z)=>{
-        const X=.819-.139*y+.268*pow(x,.83)*(1-.26*y)-.096*y*y;
-        const Y=-.043+.61*pow(y,.94)+.043*x;
+        const X=.819-.139*y+.268*x*(1+.15*(1-x*x))*(1-.26*y)-.096*y*y;
+        const Y=-.043+.61*y*(1+.055*(1-y*y))+.043*x;
         const Z=.095+.258*pow(z,.84)+.145*y*y-.158*x-.108*y-.058*bell((x+.37)/.29)*bell((y-.51)/.48);
         return [side*X,Y,Z,.128*bell((X-.606)/.13)*bell(Y/.54)+.043*bell((x+.37)/.29)*bell((y-.51)/.48)];
       },side);
