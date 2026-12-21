@@ -199,6 +199,49 @@
   .h-touch{display:none;color:var(--mute);white-space:nowrap}
   .hero{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
   @media (pointer:coarse){.h-spray{flex-direction:column;gap:10px;top:auto;bottom:calc(28px + env(safe-area-inset-bottom))}.h-touch{display:block}}
+  /* contact brief */
+  .hello{padding:200px var(--pad) 160px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}
+  .hello-l{position:sticky;top:120px}
+  .hello-sub{margin-top:24px;max-width:34ch;color:var(--mute);text-wrap:pretty}
+  .hello-meta{margin-top:32px;display:grid;gap:6px}
+  .hello-meta .u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+  .hello-meter{margin-top:48px;display:grid;grid-template-columns:1fr auto;gap:10px 12px;max-width:320px}
+  .hello-meter span{color:var(--mute)}
+  .hello-meter b{font-weight:inherit;font-variant-numeric:tabular-nums}
+  .hello-meter i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+  .hello-meter em{display:block;height:100%;width:0;background:var(--pink);border-radius:3px;transition:width .5s cubic-bezier(.23,1,.32,1)}
+  .brief{position:relative;border:1px solid var(--line);border-radius:24px;padding:40px;display:grid;gap:32px;background:var(--bg)}
+  .mad{font-size:var(--h3);line-height:1.5}
+  .inl input{font:inherit;color:var(--ink);background:none;border:0;border-bottom:2px dashed color-mix(in srgb,var(--ink) 25%,transparent);padding:0 2px;outline:none;min-width:4ch;transition:border-color .2s ease}
+  .inl input:focus{border-bottom:2px solid var(--pink)}
+  .inl input::placeholder{color:color-mix(in srgb,var(--ink) 30%,transparent)}
+  .inl input.ok{border-bottom-style:solid;border-bottom-color:var(--ink)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .chips{border:0;display:flex;flex-wrap:wrap;gap:8px}
+  .chips legend{width:100%;margin-bottom:12px;color:var(--mute);float:left}
+  .chips button{height:40px;padding:0 16px;border-radius:20px;background:var(--soft);color:var(--ink);border:1px solid transparent;transition:background-color .2s ease,color .2s ease,transform .16s cubic-bezier(.23,1,.32,1)}
+  @media (hover:hover){.chips button:hover{border-color:var(--line)}}
+  .chips button:active{transform:scale(.95)}
+  .chips button[aria-pressed="true"]{background:var(--pink);color:#fff}
+  .chips button[aria-pressed="true"]::before{content:"✦ ";}
+  .more{display:grid;gap:12px}
+  .more>span{color:var(--mute)}
+  .more textarea{font:inherit;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:16px;padding:16px;resize:vertical;min-height:110px;outline:none;transition:border-color .2s ease}
+  .more textarea:focus{border-color:var(--pink)}
+  .hp{position:absolute;left:-9999px;opacity:0}
+  .brief-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brief-err{color:#d80868}
+  .brief.sending .btn{opacity:.6;pointer-events:none}
+  .brief-done{display:grid;place-content:center;justify-items:center;gap:24px;padding:40px 0;text-align:center;min-height:360px}
+  .brief.done>*:not(.brief-done){display:none}
+  .brief-done[hidden]{display:none}
+  .bd-stk{background:#ffd6ea;color:#141414;border-radius:6px;padding:28px;max-width:360px;display:grid;gap:10px;text-align:left;transform:rotate(-3deg);animation:bdpop .6s cubic-bezier(.23,1,.32,1)}
+  .bd-stk b{font-weight:inherit;font-size:var(--h2)}
+  .bd-stk small{font-size:16px;color:rgba(20,20,20,.55)}
+  @keyframes bdpop{from{transform:rotate(-12deg) scale(.6) translateY(40px);opacity:0}}
+  .brief-done .u{text-decoration:underline;text-underline-offset:4px}
+  @media (max-width:900px){.hello{grid-template-columns:1fr;padding-top:140px;gap:40px}.hello-l{position:static}.brief{padding:24px}.mad{font-size:20px}}
+  @media (prefers-reduced-motion:reduce){.bd-stk{animation:none}}
   /* crossing tapes */
   .tapes{position:relative;height:200px;overflow:hidden;margin-top:-1px}
   .tape{position:absolute;left:-5%;right:-5%;top:50%;height:44px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
@@ -830,7 +873,7 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
 
 <nav class="site-nav">
   <a href="#top" class="logo" aria-label="Antonia Orel"><span>Antonia</span> <span>Orel</span></a>
-  <div class="nav-links"><a href="#work" id="nav-works">Work</a><a href="#lab">Lab</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+  <div class="nav-links"><a href="#work" id="nav-works">Work</a><a href="#lab">Lab</a><a href="#about">About</a><a href="tonijam.html">ToniJam</a><a href="#hello">Contact</a></div>
   <div class="nav-tools">
     <div class="nav-r"><span>Tel Aviv</span>&nbsp;&nbsp;<span id="clock">—</span></div>
     <div class="theme-tools">
@@ -859,7 +902,8 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
     <a href="#work" data-close><span>Work</span></a>
     <a href="#lab" data-close><span>Lab</span></a>
     <a href="#about" data-close><span>About</span></a>
-    <a href="#contact" data-close><span>Contact</span></a>
+    <a href="tonijam.html"><span>ToniJam</span></a>
+    <a href="#hello" data-close><span>Contact</span></a>
   </nav>
   <div class="mnav-foot">
     <a class="mnav-mail" href="mailto:ginnntonnyyy@gmail.com">ginnntonnyyy@gmail.com</a>
@@ -1034,11 +1078,49 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
     </div>
   </section>
 
+  <!-- CONTACT: a playful brief, sent straight to Toni's inbox -->
+  <section class="hello" id="hello" aria-labelledby="hello-title">
+    <div class="hello-l reveal">
+      <h2 class="h1" id="hello-title">Let’s build a brand<br>people love.</h2>
+      <p class="hello-sub">Tell me a little about your idea. I read every message myself and reply within two working days.</p>
+      <div class="hello-meta">
+        <a class="u" href="mailto:ginnntonnyyy@gmail.com">ginnntonnyyy@gmail.com</a>
+        <span class="mute">Tel Aviv, working worldwide</span>
+      </div>
+      <div class="hello-meter" aria-hidden="true"><span>Brief ready</span><b id="hm-v">0%</b><i><em id="hm-bar"></em></i></div>
+    </div>
+    <form class="brief reveal" id="brief" novalidate>
+      <p class="mad">Hi Toni, I’m <label class="inl"><span class="sr">Your name</span><input name="name" required autocomplete="name" placeholder="your name" size="9"></label>
+        from <label class="inl"><span class="sr">Company</span><input name="company" autocomplete="organization" placeholder="company or brand" size="15"></label>.</p>
+      <fieldset class="chips" data-name="looking_for" data-multi>
+        <legend>I’m dreaming about</legend>
+        <button type="button">Brand identity</button><button type="button">Marketing campaign</button><button type="button">Website</button><button type="button">3D and motion</button><button type="button">Social content</button><button type="button">Something new</button>
+      </fieldset>
+      <fieldset class="chips" data-name="budget">
+        <legend>Budget</legend>
+        <button type="button">Under $5k</button><button type="button">$5k–15k</button><button type="button">$15k–30k</button><button type="button">$30k+</button><button type="button">Not sure yet</button>
+      </fieldset>
+      <fieldset class="chips" data-name="timeline">
+        <legend>Timeline</legend>
+        <button type="button">As soon as possible</button><button type="button">In 1–2 months</button><button type="button">I’m flexible</button>
+      </fieldset>
+      <p class="mad">You can reach me at <label class="inl"><span class="sr">Email</span><input name="email" type="email" required autocomplete="email" placeholder="you@email.com" size="14"></label>.</p>
+      <label class="more"><span>Anything else? <span class="mute">(optional)</span></span><textarea name="message" rows="3" placeholder="The story, the dream, the deadline…"></textarea></label>
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="brief-foot">
+        <button class="btn" type="submit" data-label="Send it to Toni"></button>
+        <span class="brief-err" id="brief-err" role="alert"></span>
+      </div>
+      <div class="brief-done" id="brief-done" aria-live="polite" hidden>
+        <div class="bd-stk"><b>Got it!</b><span>Your brief just landed in my inbox. I’ll get back to you within two working days.</span><small>— Toni</small></div>
+        <button type="button" class="u" id="brief-again">Send another</button>
+      </div>
+    </form>
+  </section>
   <footer class="site-foot" id="contact">
     <div class="ft-grid reveal">
       <div class="ft-links">
-        <a href="#work">Work</a><a href="#lab">Lab</a><a href="#about">About</a>
-                <a href="mailto:ginnntonnyyy@gmail.com">Contact</a>
+        <a href="#work">Work</a><a href="#lab">Lab</a><a href="#about">About</a><a href="tonijam.html">ToniJam</a><a href="#hello">Contact</a>
       </div>
       <div class="ft-info">
         <p>Antonia Orel<br>Senior brand &amp; marketing designer<br>Tel Aviv, Israel<br><a href="mailto:ginnntonnyyy@gmail.com" class="u">ginnntonnyyy@gmail.com</a></p>
@@ -2539,6 +2621,44 @@ if(runs.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     if(vis){const sp=(.045+boost*.03)*dt*dir;
       runs.forEach((r,i)=>{const w=r.scrollWidth/2;x[i]=(x[i]+(i?sp:-sp))%w;if(x[i]>0)x[i]-=w;r.style.transform=`translate3d(${x[i].toFixed(1)}px,0,0)`;});}
     boost*=Math.pow(.92,dt/16);requestAnimationFrame(loop);})(t0);
+}
+}
+
+/* contact brief: chips, live readiness meter, sends through FormSubmit straight to Toni's inbox */
+{
+const f=$('brief');
+if(f){
+  const ENDPOINT='https://formsubmit.co/ajax/ginnntonnyyy@gmail.com';
+  const inputs=[...f.querySelectorAll('.inl input')];
+  const grow=i=>{i.size=Math.max(i.placeholder.length*.9,i.value.length+1);i.classList.toggle('ok',!!i.value.trim());};
+  inputs.forEach(i=>{grow(i);i.addEventListener('input',()=>{grow(i);meter();});});
+  f.querySelectorAll('.chips').forEach(g=>{const multi=g.hasAttribute('data-multi');
+    g.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{
+      const on=b.getAttribute('aria-pressed')!=='true';
+      if(!multi)g.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed',String(on));meter();});});});
+  f.message.addEventListener('input',meter);
+  const picked=n=>[...f.querySelectorAll(`.chips[data-name="${n}"] [aria-pressed="true"]`)].map(b=>b.textContent).join(', ');
+  function meter(){const parts=[f.name.value.trim(),f.email.value.trim(),picked('looking_for'),picked('budget'),picked('timeline'),f.message.value.trim()||f.company.value.trim()];
+    const v=Math.round(parts.filter(Boolean).length/parts.length*100);$('hm-v').textContent=v+'%';$('hm-bar').style.width=v+'%';}
+  const err=$('brief-err');
+  f.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';
+    if(f._honey.value)return;
+    if(!f.name.value.trim()){err.textContent='Please add your name.';f.name.focus();return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())){err.textContent='Please add an email I can reply to.';f.email.focus();return;}
+    const data={name:f.name.value.trim(),company:f.company.value.trim()||'—',email:f.email.value.trim(),looking_for:picked('looking_for')||'—',budget:picked('budget')||'—',timeline:picked('timeline')||'—',message:f.message.value.trim()||'—',
+      _subject:`[Portfolio] New brief from ${f.name.value.trim()}${f.company.value.trim()?' · '+f.company.value.trim():''}`,_template:'table',_captcha:'false',_replyto:f.email.value.trim()};
+    f.classList.add('sending');
+    try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||j.success==='false'||j.success===false)throw new Error(j.message||'failed');
+      $('brief-done').hidden=false;f.classList.add('done');f.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    }catch(x){
+      const body=encodeURIComponent(`Hi Toni,\n\nI'm ${data.name} from ${data.company}.\nLooking for: ${data.looking_for}\nBudget: ${data.budget}\nTimeline: ${data.timeline}\n\n${data.message}`);
+      err.innerHTML=`Couldn’t send just now. <a class="u" href="mailto:ginnntonnyyy@gmail.com?subject=${encodeURIComponent(data._subject)}&body=${body}">Send it by email instead</a>.`;
+    }finally{f.classList.remove('sending');}});
+  $('brief-again').addEventListener('click',()=>{f.reset();inputs.forEach(grow);f.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));meter();$('brief-done').hidden=true;f.classList.remove('done');});
+  meter();
 }
 }
 
