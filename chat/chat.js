@@ -5,6 +5,8 @@
 
   const ENDPOINT = 'https://formsubmit.co/ajax/ginnntonnyyy@gmail.com';
   const MAIL = 'ginnntonnyyy@gmail.com';
+  /* Mini Toni's AI brain (Cloudflare Worker, see worker/mini-toni.js). Empty = guided mode only. */
+  const AI = (document.querySelector('meta[name="mini-toni-ai"]') || {}).content || '';
   const BASE = (document.currentScript && document.currentScript.src || '').replace(/chat\.js.*$/, '');
   const IMG = BASE + '../img/chat/';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -223,7 +225,7 @@
     flow++;
     stage('hello');
     await say("Hi, I'm Mini Toni 👋");
-    await say("I'm Antonia's design sidekick. I can help you spot what's holding your brand back, or book a call with the real Toni.");
+    await say(AI ? "I'm Antonia's design sidekick. Ask me anything about your brand or design, or book a call with the real Toni." : "I'm Antonia's design sidekick. I can help you spot what's holding your brand back, or book a call with the real Toni.");
     return menu();
   }
   async function menu(){
@@ -234,7 +236,7 @@
 
   async function about(){
     await say("Toni is a senior brand and marketing designer with seven years of building brands people fall in love with.");
-    await say("Brand identities, campaigns, websites, 3D and motion. She has worked with teams like Wix, Fiverr and Port, and loves turning a brand into a whole world.");
+    await say("Brand identities, campaigns, websites, 3D and motion. She has worked with teams like Wix and Port, and loves turning a brand into a whole world.");
     const v = await chips([{label:'See her work', value:'work'},{label:'Book a call', value:'book', solid:true},{label:'Check my design', value:'diag'}]);
     if (v === 'work') { close(); const w = document.getElementById('work'); if (w) w.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); else location.href = BASE + '../index.html#work'; return; }
     return go(v);
@@ -319,8 +321,37 @@
     return v === 'retry' ? send() : menu();
   }
 
+  /* AI answers in Toni's voice; falls back to the guided replies if it's unavailable */
+  function history(){
+    return S.transcript.slice(-14).map(l => l.startsWith('Visitor: ') ? {role:'user', content:l.slice(9)} : {role:'assistant', content:l.replace(/^Mini Toni: /,'')});
+  }
+  async function askAI(){
+    if (!AI) return null;
+    const my = flow;
+    const t = document.createElement('div'); t.className = 'mt-typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); scroll(); stage('think');
+    let out = null;
+    try {
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
+      const r = await fetch(AI, { method:'POST', headers:{'Content-Type':'application/json'}, signal:ctl.signal,
+        body: JSON.stringify({ messages: history(), context: [S.area, S.issue, S.brand].filter(Boolean).join(', ') }) });
+      clearTimeout(to);
+      if (r.ok) { const j = await r.json(); if (j.reply) out = j; }
+    } catch (e) {}
+    t.remove(); stage(null);
+    if (my !== flow) throw 'stale';
+    if (!out) return null;
+    const m = document.createElement('div'); m.className = 'mt-msg bot'; m.textContent = out.reply;
+    log.appendChild(m); scroll(); S.transcript.push('Mini Toni: ' + out.reply);
+    return out;
+  }
+
   /* Free text outside a question */
   async function route(text){
+    const ai = await askAI();
+    if (ai) {
+      if (ai.action === 'book') { const v = await chips([{label:'Book a free call', value:'book', solid:true},{label:'Keep chatting', value:'chat'}]); if (v === 'chat') { ta.focus(); return; } return go('book'); }
+      return;
+    }
     const t = text.toLowerCase();
     if (/(book|call|meet|schedule|zoom|talk|hire|work with|פגישה|שיחה|לקבוע)/.test(t)) return book();
     if (/(price|cost|budget|rate|how much|quote|מחיר|עלות|תקציב)/.test(t)) {
