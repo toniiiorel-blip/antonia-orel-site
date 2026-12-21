@@ -200,8 +200,19 @@
   .hero{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
   @media (pointer:coarse){.h-spray{flex-direction:column;gap:10px;top:auto;bottom:calc(28px + env(safe-area-inset-bottom))}.h-touch{display:block}}
   /* contact brief */
-  .hello{padding:200px var(--pad) 160px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}
-  .hello-l{position:sticky;top:120px}
+  .hello-modal{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:24px}
+  .hello-modal[hidden]{display:none}
+  .hm-backdrop{position:absolute;inset:0;background:rgba(17,17,17,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .3s ease}
+  .hello-modal.open .hm-backdrop{opacity:1}
+  .hello{position:relative;width:min(1120px,100%);max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:28px;padding:56px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px;align-items:start;
+    opacity:0;transform:translateY(24px) scale(.97);transition:opacity .3s cubic-bezier(.23,1,.32,1),transform .45s cubic-bezier(.23,1,.32,1)}
+  .hello-modal.open .hello{opacity:1;transform:none}
+  .hm-x{position:absolute;right:18px;top:18px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);transition:transform .2s cubic-bezier(.23,1,.32,1)}
+  .hm-x svg{width:18px;height:18px}
+  @media (hover:hover){.hm-x:hover{transform:rotate(90deg)}}
+  .hello-l{position:sticky;top:0}
+  .hello .brief{border:0;padding:0;border-radius:0}
+  html.hello-open,html.hello-open body{overflow:hidden}
   .hello-sub{margin-top:24px;max-width:34ch;color:var(--mute);text-wrap:pretty}
   .hello-meta{margin-top:32px;display:grid;gap:6px}
   .hello-meta .u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
@@ -240,7 +251,8 @@
   .bd-stk small{font-size:16px;color:rgba(20,20,20,.55)}
   @keyframes bdpop{from{transform:rotate(-12deg) scale(.6) translateY(40px);opacity:0}}
   .brief-done .u{text-decoration:underline;text-underline-offset:4px}
-  @media (max-width:900px){.hello{grid-template-columns:1fr;padding-top:140px;gap:40px}.hello-l{position:static}.brief{padding:24px}.mad{font-size:20px}}
+  @media (max-width:900px){.hello-modal{padding:0;place-items:end stretch}.hello{grid-template-columns:1fr;gap:28px;padding:64px 20px calc(28px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;max-height:94dvh;transform:translateY(40px)}.hello-l{position:static}.hello-l .h1{font-size:34px}.hello-meter{margin-top:24px}.brief{padding:20px}.mad{font-size:20px}}
+  @media (prefers-reduced-motion:reduce){.hello,.hm-backdrop{transition:none;transform:none}}
   @media (prefers-reduced-motion:reduce){.bd-stk{animation:none}}
   /* crossing tapes */
   .tapes{position:relative;height:200px;overflow:hidden;margin-top:-1px}
@@ -1078,9 +1090,33 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
     </div>
   </section>
 
-  <!-- CONTACT: a playful brief, sent straight to Toni's inbox -->
-  <section class="hello" id="hello" aria-labelledby="hello-title">
-    <div class="hello-l reveal">
+  <footer class="site-foot" id="contact">
+    <div class="ft-grid reveal">
+      <div class="ft-links">
+        <a href="#work">Work</a><a href="#lab">Lab</a><a href="#about">About</a><a href="tonijam.html">ToniJam</a><a href="#hello">Contact</a>
+      </div>
+      <div class="ft-info">
+        <p>Antonia Orel<br>Senior brand &amp; marketing designer<br>Tel Aviv, Israel<br><a href="mailto:ginnntonnyyy@gmail.com" class="u">ginnntonnyyy@gmail.com</a></p>
+        <button id="copy" class="btn light sm" data-label="Copy mail"></button>
+      </div>
+      <div class="ft-say">Press / to say hi</div>
+    </div>
+    <div class="ft-bottom reveal">
+      <span>© <span id="yr"></span></span>
+      <div class="ft-soc">
+        <a href="https://www.instagram.com/theonlyantonia/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.linkedin.com/in/tony-orel/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <span class="ft-top"><a href="#top">Back to top ↑</a></span>
+    </div>
+  </footer>
+</main>
+  <!-- CONTACT: a playful brief in a popup, sent straight to Toni's inbox -->
+  <div class="hello-modal" id="hello" role="dialog" aria-modal="true" aria-labelledby="hello-title" hidden>
+  <div class="hm-backdrop" data-hclose></div>
+  <section class="hello">
+    <button class="hm-x" type="button" data-hclose aria-label="Close contact form"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <div class="hello-l">
       <h2 class="h1" id="hello-title">Let’s build a brand<br>people love.</h2>
       <p class="hello-sub">Tell me a little about your idea. I read every message myself and reply within two working days.</p>
       <div class="hello-meta">
@@ -1089,7 +1125,7 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
       </div>
       <div class="hello-meter" aria-hidden="true"><span>Brief ready</span><b id="hm-v">0%</b><i><em id="hm-bar"></em></i></div>
     </div>
-    <form class="brief reveal" id="brief" novalidate>
+    <form class="brief" id="brief" novalidate>
       <p class="mad">Hi Toni, I’m <label class="inl"><span class="sr">Your name</span><input name="name" required autocomplete="name" placeholder="your name" size="9"></label>
         from <label class="inl"><span class="sr">Company</span><input name="company" autocomplete="organization" placeholder="company or brand" size="15"></label>.</p>
       <fieldset class="chips" data-name="looking_for" data-multi>
@@ -1117,27 +1153,7 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
       </div>
     </form>
   </section>
-  <footer class="site-foot" id="contact">
-    <div class="ft-grid reveal">
-      <div class="ft-links">
-        <a href="#work">Work</a><a href="#lab">Lab</a><a href="#about">About</a><a href="tonijam.html">ToniJam</a><a href="#hello">Contact</a>
-      </div>
-      <div class="ft-info">
-        <p>Antonia Orel<br>Senior brand &amp; marketing designer<br>Tel Aviv, Israel<br><a href="mailto:ginnntonnyyy@gmail.com" class="u">ginnntonnyyy@gmail.com</a></p>
-        <button id="copy" class="btn light sm" data-label="Copy mail"></button>
-      </div>
-      <div class="ft-say">Press / to say hi</div>
-    </div>
-    <div class="ft-bottom reveal">
-      <span>© <span id="yr"></span></span>
-      <div class="ft-soc">
-        <a href="https://www.instagram.com/theonlyantonia/" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://www.linkedin.com/in/tony-orel/" target="_blank" rel="noopener">LinkedIn</a>
-      </div>
-      <span class="ft-top"><a href="#top">Back to top ↑</a></span>
-    </div>
-  </footer>
-</main>
+</div>
 
 <div class="case" id="case" role="dialog" aria-labelledby="case-title"><div class="cs" id="cs"></div></div>
 
@@ -2659,6 +2675,26 @@ if(f){
     }finally{f.classList.remove('sending');}});
   $('brief-again').addEventListener('click',()=>{f.reset();inputs.forEach(grow);f.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));meter();$('brief-done').hidden=true;f.classList.remove('done');});
   meter();
+}
+}
+
+/* contact popup */
+{
+const m=$('hello');
+if(m){
+  let last=null;
+  const open=()=>{if(!m.hidden)return;last=document.activeElement;m.hidden=false;document.documentElement.classList.add('hello-open');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.add('open')));setTimeout(()=>m.querySelector('input[name=name]').focus({preventScroll:true}),320);};
+  const close=()=>{if(m.hidden)return;m.classList.remove('open');document.documentElement.classList.remove('hello-open');setTimeout(()=>{m.hidden=true;},320);last?.focus?.({preventScroll:true});
+    if(location.hash==='#hello')history.replaceState(null,'',location.pathname+location.search);};
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href="#hello"],a[href^="mailto:"][data-label="Start a project"],[data-open-contact]');
+    if(a){e.preventDefault();e.stopPropagation();if(a.closest('#mnav')&&document.documentElement.classList.contains('menu-open'))document.querySelector('#mnav .mnav-x')?.click();open();return;}
+    if(e.target.closest('[data-hclose]'))close();},true);
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){e.stopPropagation();close();}
+    if(e.key==='Tab'&&!m.hidden){const f=[...m.querySelectorAll('button,input,textarea,a[href]')].filter(x=>x.offsetParent);if(!f.length)return;
+      if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus();}}},true);
+  if(location.hash==='#hello')open();
+  window.openContact=open;
 }
 }
 

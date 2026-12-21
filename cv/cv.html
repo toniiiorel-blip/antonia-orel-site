@@ -57,6 +57,9 @@ a{color:inherit;text-decoration:none}
 .chips span{border:1px solid var(--line);border-radius:10mm;padding:.7mm 2.4mm;font-size:8.3pt;white-space:nowrap}
 .chips.fill span{background:var(--soft);border-color:transparent}
 .summary{font-size:10pt;line-height:1.38;letter-spacing:-.015em}
+.kit{display:grid;grid-template-columns:13mm 1fr;gap:2mm 2.4mm;font-size:8.8pt;line-height:1.4}
+.kit dt{color:var(--mute)}
+.kit dd{margin:0}
 .foot{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:8.4pt;padding-top:3mm;border-top:1px solid var(--line)}
 .foot b{font-weight:inherit;color:var(--ink)}
 .star{width:2.6mm;height:2.6mm;fill:currentColor;flex:none}
@@ -130,11 +133,15 @@ a{color:inherit;text-decoration:none}
       </div>
       <div>
         <div class="lab">What I do</div>
-        <div class="chips"><span>Brand identity</span><span>Marketing design</span><span>Campaigns</span><span>Art direction</span><span>Web &amp; UX/UI</span><span>3D design</span><span>Motion</span><span>Illustration</span><span>AI workflows</span><span>Team lead</span></div>
+        <div class="chips"><span>Brand identity</span><span>Marketing design</span><span>Campaigns</span><span>Art direction</span><span>Web &amp; UX/UI</span><span>3D &amp; motion</span><span>AI workflows</span><span>Team lead</span></div>
       </div>
       <div>
-        <div class="lab">Tools</div>
-        <div class="chips fill"><span>Figma</span><span>Illustrator</span><span>Adobe XD</span><span>Blender</span><span>Cinema 4D</span><span>Sketch</span><span>Framer</span><span>Wix Studio</span><span>Midjourney</span><span>ChatGPT</span><span>Miro</span></div>
+        <div class="lab">Toolkit</div>
+        <dl class="kit">
+          <dt>Design</dt><dd>Figma, FigJam, Photoshop, Illustrator, After Effects, Adobe XD, Framer, Wix Studio</dd>
+          <dt>3D</dt><dd>Blender, Cinema 4D, Redshift, Spline</dd>
+          <dt>AI</dt><dd>Claude, ChatGPT, Midjourney, Higgsfield, Runway, Krea, Adobe Firefly</dd>
+        </dl>
       </div>
     </aside>
   </div>
