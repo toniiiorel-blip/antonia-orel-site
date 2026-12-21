@@ -933,7 +933,7 @@ nav.site-nav{padding:12px var(--pad);gap:var(--gap);transition:translate .42s va
 /* ===== case: floating back button + return flight ===== */
 .cs-return{position:fixed;z-index:3;top:76px;left:var(--pad);display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 14px;border-radius:20px;
   border:1px solid var(--pline);background:color-mix(in srgb,var(--pbg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  color:#141414;font:inherit;font-size:16px;line-height:1;letter-spacing:-.01em;cursor:pointer;
+  color:var(--ink);font:inherit;font-size:16px;line-height:1;letter-spacing:-.01em;cursor:pointer;
   opacity:0;translate:-12px 0;transition:opacity .3s cubic-bezier(.23,1,.32,1),translate .45s cubic-bezier(.23,1,.32,1),background-color .2s ease,border-color .2s ease}
 .cs-return svg{width:18px;height:18px;flex:none;transition:transform .3s cubic-bezier(.23,1,.32,1)}
 .case.open:not(.entering) .cs-return{opacity:1;translate:0 0;transition-delay:.35s,.35s,0s,0s}
