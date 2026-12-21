@@ -63,6 +63,7 @@
 </script>
 <title>Antonia Orel — Senior Brand &amp; Marketing Designer</title>
 <meta name="description" content="Antonia (Toni) Orel is a senior brand and marketing designer in Tel Aviv with 7 years of experience, creating brand worlds people love and user experiences they remember." />
+<meta name="web3forms-key" content="" />
 <link rel="canonical" href="https://antonia-orel.com/" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="author" content="Antonia Orel" />
@@ -2789,7 +2790,10 @@ if(f){
     const data={name:f.name.value.trim(),company:f.company.value.trim()||'—',email:f.email.value.trim(),looking_for:picked('looking_for')||'—',budget:picked('budget')||'—',timeline:picked('timeline')||'—',message:f.message.value.trim()||'—',
       _subject:`[Portfolio] New brief from ${f.name.value.trim()}${f.company.value.trim()?' · '+f.company.value.trim():''}`,_template:'table',_captcha:'false',_replyto:f.email.value.trim()};
     f.classList.add('sending');
-    try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});
+    const W3=(document.querySelector('meta[name="web3forms-key"]')||{}).content||'';
+    const url=W3?'https://api.web3forms.com/submit':ENDPOINT;
+    const payload=W3?{access_key:W3,subject:data._subject,from_name:'antonia-orel.com',replyto:data.email,name:data.name,email:data.email,company:data.company,looking_for:data.looking_for,budget:data.budget,timeline:data.timeline,message:data.message}:data;
+    try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});
       const j=await r.json().catch(()=>({}));
       if(!r.ok||j.success==='false'||j.success===false)throw new Error(j.message||'failed');
       $('brief-done').hidden=false;f.classList.add('done');f.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});

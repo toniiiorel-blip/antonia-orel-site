@@ -294,10 +294,12 @@
     const t = document.createElement('div'); t.className = 'mt-typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); scroll(); stage('think');
     let ok = false;
     try {
-      const r = await fetch(ENDPOINT, { method:'POST', signal: AbortSignal.timeout(12000), headers:{'Content-Type':'application/json', Accept:'application/json'},
+      const W3 = (document.querySelector('meta[name="web3forms-key"]') || {}).content || '';
+      const r = await fetch(W3 ? 'https://api.web3forms.com/submit' : ENDPOINT, { method:'POST', signal: AbortSignal.timeout(12000), headers:{'Content-Type':'application/json', Accept:'application/json'},
         body: JSON.stringify({
-          _subject: `[Portfolio] Call request from ${S.name}${S.brand ? ' (' + S.brand + ')' : ''}`,
-          _replyto: S.email, _template:'table', _captcha:'false', source:'Mini Toni chat',
+          ...(W3 ? { access_key: W3, subject: `[Portfolio] Call request from ${S.name}${S.brand ? ' (' + S.brand + ')' : ''}`, from_name: 'Mini Toni', replyto: S.email }
+                 : { _subject: `[Portfolio] Call request from ${S.name}${S.brand ? ' (' + S.brand + ')' : ''}`, _replyto: S.email, _template:'table', _captcha:'false' }),
+          source:'Mini Toni chat',
           name:S.name, email:S.email, brand:S.brand || '-', preferred_time:`${S.when}, ${S.time}`,
           topic:[S.area,S.issue].filter(Boolean).join(': ') || '-', link:S.link || '-', notes:S.notes || '-',
           page:location.href, transcript:S.transcript.join('\n')
