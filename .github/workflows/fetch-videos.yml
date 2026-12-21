@@ -12,15 +12,16 @@ permissions:
 jobs:
   videos:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Download, compress for the web (no audio, 720px, fast start)
         run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
           while read -r out url extra; do
             [ -z "$out" ] && continue
             [ -f "$out" ] && continue
             case "$out" in *.mp4) ;; *) mkdir -p "$(dirname "$out")"; curl -sSfL "$url" -o "$out"; continue;; esac
+            command -v ffmpeg >/dev/null || (sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null)
             curl -sSfL "$url" -o /tmp/src.mp4
             ffmpeg -nostdin -loglevel error -y -i /tmp/src.mp4 -an -vf "scale=${W:-720}:-2${extra:+,$extra}" -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -movflags +faststart "$out"
           done < .github/videos.txt
